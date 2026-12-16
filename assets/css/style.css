@@ -96,6 +96,7 @@ img {
 
 ::-webkit-scrollbar {
     width: 8px;
+    height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -912,7 +913,301 @@ img {
 
 
 /* =========================================================
-   22 - CONTACT SECTION
+   22 - RESEARCH ARCHIVE
+
+   DISPLAYED INSIDE THE UNLOCKED RESEARCH VAULT
+========================================================= */
+
+.research-preview {
+    position: relative;
+
+    min-width: 0;
+
+    margin-top: 30px;
+    margin-bottom: 25px;
+    padding: 26px;
+
+    background: var(--bg-secondary);
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    box-shadow: var(--shadow);
+}
+
+.research-preview-status {
+    display: flex;
+    align-items: center;
+
+    color: var(--accent);
+
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+
+    margin-bottom: 20px;
+}
+
+
+/* RESEARCH ARCHIVE HEADING */
+
+.research-preview-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.research-preview-heading h3 {
+    color: var(--accent);
+    font-size: 16px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+#research-count {
+    color: var(--text-muted);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   23 - RESEARCH ARTICLE GRID
+========================================================= */
+
+#latest-research {
+    display: grid;
+
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, 280px), 1fr)
+    );
+
+    gap: 20px;
+
+    min-width: 0;
+}
+
+
+/* =========================================================
+   24 - RESEARCH ARTICLE CARDS
+========================================================= */
+
+.research-entry {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    padding: 24px;
+
+    background: var(--bg-terminal);
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    overflow: hidden;
+
+    transition:
+        transform 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.research-entry::before {
+    content: "";
+
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 2px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--accent),
+        transparent
+    );
+
+    opacity: 0;
+
+    transition: opacity 0.3s ease;
+}
+
+.research-entry:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-hover);
+    box-shadow: var(--glow);
+}
+
+.research-entry:hover::before {
+    opacity: 1;
+}
+
+
+/* ARTICLE METADATA */
+
+.research-entry-meta {
+    display: block;
+
+    color: var(--text-muted);
+
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+
+    margin-bottom: 14px;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* ARTICLE TITLE */
+
+.research-entry h3 {
+    color: var(--accent);
+
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.7;
+
+    margin-bottom: 14px;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* ARTICLE DESCRIPTION */
+
+.research-entry p,
+.vault-content .research-entry p {
+    color: var(--text-secondary);
+
+    font-size: 12px;
+    line-height: 1.9;
+
+    margin-bottom: 20px;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   25 - RESEARCH ARTICLE TAGS
+========================================================= */
+
+.research-entry-tags {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 7px;
+
+    margin-bottom: 22px;
+}
+
+.research-entry-tag {
+    display: inline-block;
+
+    max-width: 100%;
+
+    padding: 4px 8px;
+
+    background: var(--accent-muted);
+    color: var(--accent);
+
+    border: 1px solid var(--border);
+    border-radius: 4px;
+
+    font-size: 10px;
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   26 - RESEARCH ARTICLE LINKS
+========================================================= */
+
+.research-entry-link {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+
+    gap: 8px;
+
+    margin-top: auto;
+    padding-top: 10px;
+
+    color: var(--accent);
+
+    font-size: 12px;
+    font-weight: 700;
+
+    transition: var(--transition);
+}
+
+.research-entry-link:hover {
+    color: var(--accent-hover);
+    text-shadow: 0 0 12px rgba(0, 255, 136, 0.25);
+}
+
+
+/* RESEARCH ARCHIVE STATUS MESSAGES */
+
+.research-loading,
+.vault-content .research-loading {
+    grid-column: 1 / -1;
+
+    color: var(--text-muted);
+
+    font-size: 12px;
+    line-height: 1.8;
+
+    padding: 16px 0;
+    margin: 0;
+}
+
+.research-error,
+.vault-content .research-error {
+    grid-column: 1 / -1;
+
+    color: #ff8f8f;
+
+    font-size: 12px;
+    line-height: 1.8;
+
+    padding: 16px 0;
+    margin: 0;
+}
+
+.research-empty,
+.vault-content .research-empty {
+    grid-column: 1 / -1;
+
+    color: var(--text-secondary);
+
+    font-size: 12px;
+
+    padding: 16px 0;
+    margin: 0;
+}
+
+
+/* =========================================================
+   27 - CONTACT SECTION
 ========================================================= */
 
 #contact-content {
@@ -961,7 +1256,7 @@ img {
 
 
 /* =========================================================
-   23 - FOOTER
+   28 - FOOTER
 ========================================================= */
 
 .footer {
@@ -1007,7 +1302,7 @@ img {
 
 
 /* =========================================================
-   24 - SCROLL REVEAL ANIMATIONS
+   29 - SCROLL REVEAL ANIMATIONS
 
    CERTIFICATES EXCLUDED
 ========================================================= */
@@ -1034,7 +1329,7 @@ img {
 
 
 /* =========================================================
-   25 - CERTIFICATE VISIBILITY SAFEGUARD
+   30 - CERTIFICATE VISIBILITY SAFEGUARD
 ========================================================= */
 
 #certs .cert-card {
@@ -1055,7 +1350,7 @@ img {
 
 
 /* =========================================================
-   26 - TABLET RESPONSIVE DESIGN
+   31 - TABLET RESPONSIVE DESIGN
 ========================================================= */
 
 @media (max-width: 1050px) {
@@ -1107,11 +1402,19 @@ img {
         height: 210px;
     }
 
+    .research-preview {
+        padding: 22px;
+    }
+
+    #latest-research {
+        gap: 18px;
+    }
+
 }
 
 
 /* =========================================================
-   27 - MOBILE NAVIGATION & HERO
+   32 - MOBILE NAVIGATION & HERO
 ========================================================= */
 
 @media (max-width: 768px) {
@@ -1217,11 +1520,15 @@ img {
         font-size: 22px;
     }
 
+    #latest-research {
+        grid-template-columns: 1fr;
+    }
+
 }
 
 
 /* =========================================================
-   28 - SMALL MOBILE DEVICES
+   33 - SMALL MOBILE DEVICES
 ========================================================= */
 
 @media (max-width: 600px) {
@@ -1343,6 +1650,69 @@ img {
     }
 
 
+    /* RESEARCH ARCHIVE */
+
+    .research-preview {
+        margin-top: 24px;
+        margin-bottom: 20px;
+        padding: 15px;
+    }
+
+    .research-preview-status {
+        font-size: 9px;
+        letter-spacing: 0.7px;
+        margin-bottom: 15px;
+    }
+
+    .research-preview-heading {
+        margin-bottom: 18px;
+        padding-bottom: 12px;
+    }
+
+    .research-preview-heading h3 {
+        font-size: 13px;
+    }
+
+    #research-count {
+        font-size: 10px;
+    }
+
+    #latest-research {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .research-entry {
+        padding: 16px;
+    }
+
+    .research-entry h3 {
+        font-size: 14px;
+    }
+
+    .research-entry-meta {
+        font-size: 10px;
+    }
+
+    .research-entry p,
+    .vault-content .research-entry p {
+        font-size: 11px;
+    }
+
+    .research-entry-tags {
+        gap: 6px;
+    }
+
+    .research-entry-tag {
+        font-size: 9px;
+        padding: 3px 7px;
+    }
+
+    .research-entry-link {
+        font-size: 11px;
+    }
+
+
     /* CONTACT SECTION */
 
     #contact-content {
@@ -1366,7 +1736,7 @@ img {
 
 
 /* =========================================================
-   29 - TOUCH DEVICE OPTIMIZATION
+   34 - TOUCH DEVICE OPTIMIZATION
 ========================================================= */
 
 @media (hover: none) {
@@ -1376,7 +1746,8 @@ img {
     .cert-card:hover,
     .btn:hover,
     .contact-links a:hover,
-    .vault-toggle:hover {
+    .vault-toggle:hover,
+    .research-entry:hover {
         transform: none;
     }
 
@@ -1388,7 +1759,7 @@ img {
 
 
 /* =========================================================
-   30 - REDUCED MOTION ACCESSIBILITY
+   35 - REDUCED MOTION ACCESSIBILITY
 ========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1418,7 +1789,8 @@ img {
     .card:hover,
     .card.reveal.active:hover,
     .cert-card:hover,
-    .cert-card:hover img {
+    .cert-card:hover img,
+    .research-entry:hover {
         transform: none;
     }
 

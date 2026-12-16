@@ -1,0 +1,554 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <!-- ==================================================
+         PAGE METADATA
+    =================================================== -->
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Security research, Hack The Box writeups,
+          penetration testing, Active Directory security,
+          and technical articles by Shammas Qazi.">
+
+    <meta name="author"
+          content="Shammas Qazi">
+
+    <meta name="theme-color"
+          content="#080d0b">
+
+    <title>Research Logs | Shammas Qazi</title>
+
+
+    <!-- ==================================================
+         GOOGLE FONTS
+    =================================================== -->
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+
+    <!-- ==================================================
+         STYLESHEETS
+    =================================================== -->
+
+    <!-- SHARED PORTFOLIO THEME -->
+
+    <link rel="stylesheet"
+          href="../assets/css/style.css?v=4">
+
+
+    <!-- RESEARCH BLOG STYLES -->
+
+    <link rel="stylesheet"
+          href="assets/css/blog.css?v=2">
+
+
+    <!-- ==================================================
+         MARKDOWN RENDERING DEPENDENCIES
+    =================================================== -->
+
+    <!-- MARKED MARKDOWN PARSER -->
+
+    <script defer
+            src="https://cdn.jsdelivr.net/npm/marked@15.0.12/lib/marked.umd.js">
+    </script>
+
+
+    <!-- DOMPURIFY HTML SANITIZATION -->
+
+    <script defer
+            src="https://cdn.jsdelivr.net/npm/dompurify@3.3.1/dist/purify.min.js">
+    </script>
+
+
+    <!-- RESEARCH BLOG JAVASCRIPT -->
+
+    <script defer
+            src="assets/js/blog.js?v=2">
+    </script>
+
+</head>
+
+
+<body>
+
+
+<!-- ======================================================
+     NAVIGATION BAR
+======================================================= -->
+
+<header class="blog-navbar">
+
+    <div class="blog-nav-container">
+
+        <a href="./"
+           class="blog-logo"
+           aria-label="Research archive homepage">
+
+            xploit@research:~$
+
+        </a>
+
+
+        <nav class="blog-nav-links"
+             aria-label="Main navigation">
+
+            <a href="../index.html">
+
+                [ portfolio ]
+
+            </a>
+
+            <a href="./"
+               class="active"
+               aria-current="page">
+
+                [ research ]
+
+            </a>
+
+            <a href="https://github.com/0xploitNinja"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                [ github ]
+
+            </a>
+
+        </nav>
+
+    </div>
+
+</header>
+
+
+<!-- ======================================================
+     MAIN BLOG CONTAINER
+======================================================= -->
+
+<main class="blog-container">
+
+
+    <!-- ==================================================
+         RESEARCH ARCHIVE HERO
+    =================================================== -->
+
+    <section id="blog-hero"
+             class="blog-hero">
+
+
+        <!-- ARCHIVE STATUS -->
+
+        <div class="blog-status">
+
+            <span class="status-dot"
+                  aria-hidden="true">
+            </span>
+
+            RESEARCH ARCHIVE ONLINE
+
+        </div>
+
+
+        <!-- MAIN HEADING -->
+
+        <h1>
+
+            &gt; ls research_logs/
+
+        </h1>
+
+
+        <!-- DESCRIPTION -->
+
+        <p class="blog-description">
+
+            A collection of security research, technical
+            writeups, penetration testing methodologies,
+            lab walkthroughs, and things that probably
+            shouldn't have worked.
+
+        </p>
+
+
+        <!-- ARCHIVE INFORMATION -->
+
+        <div class="blog-hero-meta">
+
+            <span>
+
+                AUTHOR:
+                <strong>SHAMMAS QAZI</strong>
+
+            </span>
+
+            <span>
+
+                ARCHIVE:
+                <strong>PUBLIC</strong>
+
+            </span>
+
+            <span>
+
+                LOGS:
+                <strong id="article-count">--</strong>
+
+            </span>
+
+        </div>
+
+
+        <!-- TERMINAL COMMAND -->
+
+        <div class="blog-terminal-command">
+
+            <span class="terminal-command">
+
+                $ find ./research_logs -type f
+
+            </span>
+
+            <span class="terminal-cursor"
+                  aria-hidden="true">
+
+                █
+
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <!-- ==================================================
+         RESEARCH ARTICLE LIST VIEW
+    =================================================== -->
+
+    <section id="blog-list-view"
+             class="blog-list-view"
+             aria-label="Research articles">
+
+
+        <!-- SEARCH AND FILTER TOOLBAR -->
+
+        <div class="blog-toolbar">
+
+
+            <!-- SEARCH FIELD -->
+
+            <div class="blog-search">
+
+                <label for="article-search"
+                       class="search-label">
+
+                    &gt; grep research_logs
+
+                </label>
+
+                <input type="search"
+                       id="article-search"
+                       placeholder="Search articles, topics, or tags..."
+                       autocomplete="off"
+                       spellcheck="false"
+                       aria-label="Search research articles">
+
+            </div>
+
+
+            <!-- CATEGORY FILTERS -->
+
+            <div id="blog-filters"
+                 class="blog-filters"
+                 role="group"
+                 aria-label="Filter articles by category">
+
+                <button type="button"
+                        class="filter-btn active"
+                        data-category="all"
+                        aria-pressed="true">
+
+                    All
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- ARTICLE RESULT COUNTER -->
+
+        <div class="blog-results">
+
+            <span id="result-count"
+                  aria-live="polite">
+
+                Initializing research archive...
+
+            </span>
+
+        </div>
+
+
+        <!-- DYNAMIC ARTICLE GRID -->
+
+        <div id="article-list"
+             class="article-grid"
+             aria-live="polite"
+             aria-busy="true">
+
+            <p class="blog-loading">
+
+                [*] Loading research logs...
+
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- ==================================================
+         INDIVIDUAL ARTICLE READER
+
+         DISPLAYED WHEN:
+         ?article=puppet
+    =================================================== -->
+
+    <section id="blog-article-view"
+             class="blog-article-view"
+             aria-label="Research article"
+             hidden>
+
+
+        <!-- ARTICLE NAVIGATION -->
+
+        <div class="article-navigation">
+
+            <a href="./"
+               class="back-link">
+
+                ← [ back to research logs ]
+
+            </a>
+
+            <a href="../index.html#writeups"
+               class="back-link">
+
+                [ portfolio ]
+
+            </a>
+
+        </div>
+
+
+        <!-- ARTICLE HEADER -->
+
+        <header id="article-header"
+                class="article-header">
+
+            <!-- GENERATED BY BLOG.JS -->
+
+        </header>
+
+
+        <!-- ARTICLE CONTENT -->
+
+        <article id="article-content"
+                 class="markdown-content"
+                 aria-busy="false">
+
+            <!-- MARKDOWN CONTENT RENDERED HERE -->
+
+        </article>
+
+
+        <!-- ARTICLE FOOTER -->
+
+        <div class="article-footer">
+
+            <div class="article-end">
+
+                <span class="terminal-command">
+
+                    $ exit
+
+                </span>
+
+                <p>
+
+                    [*] End of research log.
+
+                </p>
+
+                <p>
+
+                    Stay Curious. Keep Learning.
+                    Never Stop Exploring.
+
+                </p>
+
+            </div>
+
+            <a href="./"
+               class="back-link">
+
+                ← [ browse more research logs ]
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- ==================================================
+         JAVASCRIPT DISABLED FALLBACK
+    =================================================== -->
+
+    <noscript>
+
+        <div class="blog-error">
+
+            JavaScript is required to load the research
+            archive and render Markdown articles.
+
+            <p>
+
+                <a href="../index.html">
+
+                    Return to portfolio.
+
+                </a>
+
+            </p>
+
+        </div>
+
+    </noscript>
+
+
+</main>
+
+
+<!-- ======================================================
+     IMAGE LIGHTBOX
+
+     Allows readers to enlarge article screenshots.
+     Controlled by blog.js.
+======================================================= -->
+
+<dialog id="image-lightbox"
+        class="image-lightbox"
+        aria-label="Enlarged research screenshot">
+
+    <div class="lightbox-container">
+
+        <button type="button"
+                id="lightbox-close"
+                class="lightbox-close"
+                aria-label="Close enlarged image">
+
+            ✕
+
+        </button>
+
+        <img id="lightbox-image"
+             alt="Enlarged research screenshot">
+
+        <p id="lightbox-caption"
+           class="lightbox-caption">
+
+        </p>
+
+    </div>
+
+</dialog>
+
+
+<!-- ======================================================
+     BLOG FOOTER
+======================================================= -->
+
+<footer class="blog-footer">
+
+    <div class="blog-footer-container">
+
+        <p class="blog-footer-title">
+
+            xploit@research:~$
+
+        </p>
+
+        <p>
+
+            Stay Curious. Keep Learning.
+            Never Stop Exploring.
+
+        </p>
+
+        <p>
+
+            © 2026 Shammas Qazi.
+            All rights reserved.
+
+        </p>
+
+        <div class="blog-footer-links">
+
+            <a href="../index.html">
+
+                Portfolio
+
+            </a>
+
+            <a href="./">
+
+                Research Logs
+
+            </a>
+
+            <a href="https://github.com/0xploitNinja"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                GitHub
+
+            </a>
+
+        </div>
+
+        <div class="blog-footer-status">
+
+            <span class="status-dot"
+                  aria-hidden="true">
+            </span>
+
+            SYSTEM OPERATIONAL
+
+        </div>
+
+    </div>
+
+</footer>
+
+
+</body>
+
+</html>

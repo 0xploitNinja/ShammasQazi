@@ -17,7 +17,9 @@ const CONFIG = {
     vaultTypingSpeed: 24,
     vaultLineDelay: 320,
     mobileBreakpoint: 768,
-    revealThreshold: 0.08
+    revealThreshold: 0.08,
+    researchLimit: 3,
+    researchRegistry: "blog/articles.json"
 };
 
 
@@ -72,6 +74,25 @@ function sleep(milliseconds) {
     return new Promise((resolve) => {
         setTimeout(resolve, milliseconds);
     });
+
+}
+
+
+/* CREATE DOM ELEMENT SAFELY */
+
+function createResearchElement(tag, className, text) {
+
+    const element = document.createElement(tag);
+
+    if (className) {
+        element.className = className;
+    }
+
+    if (text !== undefined) {
+        element.textContent = text;
+    }
+
+    return element;
 
 }
 
@@ -332,7 +353,9 @@ function initializeMobileNavigation() {
         );
 
         if (!clickedInsideMenu && !clickedToggle) {
+
             closeMenu();
+
         }
 
     });
@@ -343,7 +366,9 @@ function initializeMobileNavigation() {
     window.addEventListener("resize", () => {
 
         if (window.innerWidth > CONFIG.mobileBreakpoint) {
+
             closeMenu();
+
         }
 
     });
@@ -406,7 +431,9 @@ async function runVaultTerminal(
         );
 
         if (!prefersReducedMotion.matches) {
+
             await sleep(CONFIG.vaultLineDelay);
+
         }
 
     }
@@ -480,7 +507,9 @@ function initializeVaultSystem() {
         /* SAFETY CHECK */
 
         if (!content || !terminal) {
+
             return;
+
         }
 
 
@@ -508,7 +537,9 @@ function initializeVaultSystem() {
             /* PREVENT MULTIPLE SIMULTANEOUS EXECUTIONS */
 
             if (button.disabled) {
+
                 return;
+
             }
 
 
@@ -665,6 +696,7 @@ function initializeCertificates() {
         "#certs .cert-card img"
     );
 
+
     certificateImages.forEach((image) => {
 
         function reportImageError() {
@@ -743,7 +775,9 @@ function initializeScrollReveal() {
     /* SAFETY CHECK */
 
     if (revealElements.length === 0) {
+
         return;
+
     }
 
 
@@ -857,7 +891,9 @@ function initializeSmoothScrolling() {
             /* IGNORE EMPTY ANCHORS */
 
             if (!targetId || targetId === "#") {
+
                 return;
+
             }
 
 
@@ -871,7 +907,9 @@ function initializeSmoothScrolling() {
             /* SAFETY CHECK */
 
             if (!target) {
+
                 return;
+
             }
 
 
@@ -935,7 +973,9 @@ function initializeFooterYear() {
     /* SAFETY CHECK */
 
     if (!copyright) {
+
         return;
+
     }
 
 
@@ -955,7 +995,535 @@ function initializeFooterYear() {
 
 
 /* =========================================================
-   16 - PORTFOLIO INITIALIZATION
+   16 - RESEARCH ARTICLE VALIDATION
+
+   VALIDATE ARTICLE METADATA BEFORE RENDERING.
+========================================================= */
+
+function isValidResearchArticle(article) {
+
+    return (
+
+        article !== null &&
+
+        typeof article === "object" &&
+
+        typeof article.id === "string" &&
+
+        /^[a-z0-9][a-z0-9-]*$/.test(article.id) &&
+
+        typeof article.title === "string" &&
+
+        article.title.trim().length > 0 &&
+
+        typeof article.description === "string" &&
+
+        typeof article.category === "string" &&
+
+        typeof article.date === "string" &&
+
+        /^\d{4}-\d{2}-\d{2}$/.test(article.date) &&
+
+        Array.isArray(article.tags) &&
+
+        article.tags.every(
+            (tag) => typeof tag === "string"
+        )
+
+    );
+
+}
+
+
+/* =========================================================
+   17 - RESEARCH DATE FORMATTING
+========================================================= */
+
+function formatResearchDate(date) {
+
+    const parsedDate = new Date(
+        `${date}T00:00:00Z`
+    );
+
+    if (Number.isNaN(parsedDate.getTime())) {
+
+        return date;
+
+    }
+
+    return parsedDate.toLocaleDateString(
+
+        "en-GB",
+
+        {
+
+            day: "2-digit",
+
+            month: "short",
+
+            year: "numeric",
+
+            timeZone: "UTC"
+
+        }
+
+    ).toUpperCase();
+
+}
+
+
+/* =========================================================
+   18 - RESEARCH ARTICLE CARD GENERATOR
+
+   ARTICLE METADATA IS RENDERED USING TEXTCONTENT.
+   NO RAW HTML INJECTION.
+========================================================= */
+
+function createResearchCard(article) {
+
+
+    /* CREATE ARTICLE CONTAINER */
+
+    const card = createResearchElement(
+        "article",
+        "research-entry"
+    );
+
+
+    /* CREATE ARTICLE METADATA */
+
+    const metadata = createResearchElement(
+
+        "span",
+
+        "research-entry-meta",
+
+        `${article.category.toUpperCase()} // ${formatResearchDate(article.date)}`
+
+    );
+
+
+    /* CREATE ARTICLE TITLE */
+
+    const title = createResearchElement(
+
+        "h3",
+
+        "",
+
+        article.title
+
+    );
+
+
+    /* CREATE ARTICLE DESCRIPTION */
+
+    const description = createResearchElement(
+
+        "p",
+
+        "",
+
+        article.description
+
+    );
+
+
+    /* CREATE ARTICLE TAG CONTAINER */
+
+    const tags = createResearchElement(
+
+        "div",
+
+        "research-entry-tags"
+
+    );
+
+
+    /* CREATE INDIVIDUAL TAGS */
+
+    article.tags.forEach((tag) => {
+
+        const tagElement = createResearchElement(
+
+            "span",
+
+            "research-entry-tag",
+
+            tag
+
+        );
+
+        tags.appendChild(tagElement);
+
+    });
+
+
+    /* CREATE ARTICLE LINK */
+
+    const link = createResearchElement(
+
+        "a",
+
+        "research-entry-link",
+
+        "[ read research log ] →"
+
+    );
+
+
+    /* BUILD LOCAL ARTICLE URL */
+
+    const articleUrl = new URL(
+        "blog/",
+        document.baseURI
+    );
+
+    articleUrl.searchParams.set(
+        "article",
+        article.id
+    );
+
+    link.href = articleUrl.href;
+
+    link.setAttribute(
+        "aria-label",
+        `Read research log: ${article.title}`
+    );
+
+
+    /* ASSEMBLE ARTICLE CARD */
+
+    card.append(
+
+        metadata,
+
+        title,
+
+        description
+
+    );
+
+    if (article.tags.length > 0) {
+
+        card.appendChild(tags);
+
+    }
+
+    card.appendChild(link);
+
+    return card;
+
+}
+
+
+/* =========================================================
+   19 - RESEARCH ARCHIVE STATUS MESSAGES
+========================================================= */
+
+function showResearchStatus(
+    container,
+    message,
+    className
+) {
+
+    const status = createResearchElement(
+
+        "p",
+
+        className,
+
+        message
+
+    );
+
+    container.replaceChildren(status);
+
+}
+
+
+/* =========================================================
+   20 - RESEARCH ARCHIVE INITIALIZATION
+
+   SINGLE SOURCE OF TRUTH:
+       blog/articles.json
+
+   DISPLAYS:
+       Latest three research articles
+       Total article count
+       Article categories
+       Publication dates
+       Article descriptions
+       Article tags
+       Direct article links
+
+   THE ORIGINAL RESEARCH VAULT REMAINS LOCKED
+   UNTIL THE VISITOR UNLOCKS IT.
+========================================================= */
+
+async function initializeResearchArchive() {
+
+
+    /* FIND RESEARCH ARCHIVE ELEMENTS */
+
+    const container = document.getElementById(
+        "latest-research"
+    );
+
+    const counter = document.getElementById(
+        "research-count"
+    );
+
+
+    /* SAFETY CHECK */
+
+    if (!container) {
+
+        return;
+
+    }
+
+
+    /* DISPLAY LOADING STATE */
+
+    container.setAttribute(
+        "aria-busy",
+        "true"
+    );
+
+    showResearchStatus(
+
+        container,
+
+        "[*] Loading research logs...",
+
+        "research-loading"
+
+    );
+
+
+    try {
+
+
+        /* FETCH ARTICLE REGISTRY */
+
+        const response = await fetch(
+
+            CONFIG.researchRegistry,
+
+            {
+
+                cache: "no-cache"
+
+            }
+
+        );
+
+
+        /* VALIDATE HTTP RESPONSE */
+
+        if (!response.ok) {
+
+            throw new Error(
+
+                `Research registry returned HTTP ${response.status}`
+
+            );
+
+        }
+
+
+        /* PARSE ARTICLE REGISTRY */
+
+        const registry = await response.json();
+
+
+        /* VALIDATE REGISTRY FORMAT */
+
+        if (!Array.isArray(registry)) {
+
+            throw new Error(
+                "Invalid research registry format."
+            );
+
+        }
+
+
+        /* VALIDATE INDIVIDUAL ARTICLES */
+
+        const validArticles = registry.filter(
+            isValidResearchArticle
+        );
+
+
+        /* REPORT INVALID ENTRIES */
+
+        if (validArticles.length !== registry.length) {
+
+            console.warn(
+
+                "[!] Invalid research registry entries were skipped."
+
+            );
+
+        }
+
+
+        /* REMOVE DUPLICATE ARTICLE IDS */
+
+        const uniqueArticles = new Map();
+
+        validArticles.forEach((article) => {
+
+            if (!uniqueArticles.has(article.id)) {
+
+                uniqueArticles.set(
+                    article.id,
+                    article
+                );
+
+            }
+
+        });
+
+        const articles = Array.from(
+            uniqueArticles.values()
+        );
+
+
+        /* SORT NEWEST ARTICLES FIRST */
+
+        articles.sort(
+
+            (first, second) =>
+
+                second.date.localeCompare(first.date)
+
+        );
+
+
+        /* UPDATE TOTAL ARTICLE COUNTER */
+
+        if (counter) {
+
+            counter.textContent =
+
+                `LOGS: ${String(articles.length).padStart(2, "0")}`;
+
+        }
+
+
+        /* HANDLE EMPTY RESEARCH ARCHIVE */
+
+        if (articles.length === 0) {
+
+            showResearchStatus(
+
+                container,
+
+                "[*] No research logs published yet.",
+
+                "research-empty"
+
+            );
+
+            return;
+
+        }
+
+
+        /* SELECT LATEST ARTICLES */
+
+        const latestArticles = articles.slice(
+
+            0,
+
+            CONFIG.researchLimit
+
+        );
+
+
+        /* CREATE RESEARCH CARDS */
+
+        const fragment = document.createDocumentFragment();
+
+        latestArticles.forEach((article) => {
+
+            const card = createResearchCard(article);
+
+            fragment.appendChild(card);
+
+        });
+
+
+        /* REPLACE LOADING STATE WITH ARTICLES */
+
+        container.replaceChildren(fragment);
+
+
+        /* REPORT SUCCESS */
+
+        console.log(
+
+            `%c[+] Research archive loaded: ${articles.length} article(s)`,
+
+            "color: #00ff88; font-weight: bold;"
+
+        );
+
+
+    } catch (error) {
+
+
+        /* HANDLE RESEARCH ARCHIVE ERRORS */
+
+        console.error(
+
+            "[!] Research archive initialization failed:",
+
+            error
+
+        );
+
+
+        /* UPDATE ARTICLE COUNTER */
+
+        if (counter) {
+
+            counter.textContent = "LOGS: --";
+
+        }
+
+
+        /* DISPLAY ERROR MESSAGE */
+
+        showResearchStatus(
+
+            container,
+
+            "[!] Research archive temporarily unavailable.",
+
+            "research-error"
+
+        );
+
+
+    } finally {
+
+
+        /* REMOVE LOADING STATE */
+
+        container.removeAttribute(
+            "aria-busy"
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   21 - PORTFOLIO INITIALIZATION
 ========================================================= */
 
 function initializePortfolio() {
@@ -991,40 +1559,37 @@ function initializePortfolio() {
     initializeFooterYear();
 
 
+    /* INITIALIZE RESEARCH ARCHIVE */
+
+    initializeResearchArchive().catch((error) => {
+
+        console.error(
+
+            "Research archive initialization failed:",
+
+            error
+
+        );
+
+    });
+
+
     /* START HERO TERMINAL */
 
     initializeHeroTerminal().catch((error) => {
 
         console.error(
+
             "Hero terminal initialization failed:",
+
             error
+
         );
-
-        const terminal = document.querySelector(
-            ".terminal-flow"
-        );
-
-        if (terminal) {
-
-            terminal.replaceChildren();
-
-            heroTerminalLines.forEach((text) => {
-
-                const line = createTerminalLine(
-                    terminal,
-                    text
-                );
-
-                line.textContent = text || "\u00A0";
-
-            });
-
-        }
 
     });
 
 
-    /* DEVELOPMENT CONSOLE MESSAGES */
+    /* PORTFOLIO STARTUP MESSAGE */
 
     console.log(
 
@@ -1034,27 +1599,11 @@ function initializePortfolio() {
 
     );
 
-    console.log(
-
-        "%c[+] Certificate visibility safeguards initialized.",
-
-        "color: #00ff88;"
-
-    );
-
-    console.log(
-
-        "%c[+] All security modules operational.",
-
-        "color: #00ff88;"
-
-    );
-
 }
 
 
 /* =========================================================
-   17 - DOM READY
+   22 - APPLICATION ENTRY POINT
 ========================================================= */
 
 if (document.readyState === "loading") {
@@ -1079,7 +1628,7 @@ if (document.readyState === "loading") {
 /* =========================================================
    END OF MAIN JAVASCRIPT
 
-   Stay Curious.
-   Keep Learning.
-   Never Stop Exploring.
+   STAY CURIOUS.
+   KEEP LEARNING.
+   NEVER STOP EXPLORING.
 ========================================================= */

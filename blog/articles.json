@@ -1,0 +1,20 @@
+
+[
+    {
+        "id": "puppet",
+        "title": "Hack The Box Pro Lab - Puppet",
+        "description": "Exploring enterprise infrastructure security through Sliver C2 operations, Active Directory exploitation, privilege escalation, and lateral movement.",
+        "category": "Pro Labs",
+        "date": "2026-12-16",
+        "tags": [
+            "Hack The Box",
+            "Active Directory",
+            "Sliver C2",
+            "Red Teaming",
+            "Privilege Escalation",
+            "Lateral Movement",
+            "Puppet"
+        ],
+        "file": "articles/puppet.md"
+    }
+]
