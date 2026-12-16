@@ -1,89 +1,88 @@
 
-/* =====================================================
+/* =========================================================
    SHAMMAS QAZI - SECURITY PORTFOLIO
    MAIN JAVASCRIPT
-
-   FEATURES:
-   1. Hero terminal typing animation
-   2. Mobile navigation
-   3. Vault lock/unlock animations
-   4. Scroll reveal animations
-   5. Reduced-motion accessibility
-===================================================== */
+========================================================= */
 
 "use strict";
 
-/* =====================================================
-   01 - GLOBAL SETTINGS
-===================================================== */
+
+/* =========================================================
+   01 - GLOBAL CONFIGURATION
+========================================================= */
 
 const CONFIG = {
     typingSpeed: 30,
     lineDelay: 280,
     vaultTypingSpeed: 24,
-    vaultLineDelay: 320
+    vaultLineDelay: 320,
+    mobileBreakpoint: 768,
+    revealThreshold: 0.08
 };
 
-/*
-   Respect the user's reduced-motion preference.
-*/
+
+/* =========================================================
+   02 - ACCESSIBILITY SETTINGS
+========================================================= */
 
 const prefersReducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
 );
 
-function sleep(milliseconds) {
-    if (prefersReducedMotion.matches) {
-        return Promise.resolve();
-    }
 
-    return new Promise(resolve => {
-        setTimeout(resolve, milliseconds);
-    });
-}
+/* =========================================================
+   03 - HERO TERMINAL CONTENT
+========================================================= */
 
+const heroTerminalLines = [
 
-/* =====================================================
-   02 - HERO TERMINAL CONTENT
-
-   Edit terminalText to change the introduction
-   displayed on the LEFT side of the hero section.
-
-   The RIGHT status panel is defined in index.html.
-===================================================== */
-
-const terminalText = [
     "$ whoami",
+
     "Shammas Qazi",
+
     "Security Engineer | Offensive Security | Automation | Research",
+
     "",
+
     "$ cat mission.txt",
+
     "Building secure systems.",
+
     "Breaking insecure ones.",
+
     "Automating security workflows.",
+
     "Documenting the journey.",
+
     "",
+
     "$ echo $MINDSET",
+
     "Stay Curious. Keep Learning. Never Stop Exploring."
+
 ];
 
 
-/* =====================================================
-   03 - TERMINAL TYPEWRITER FUNCTION
+/* =========================================================
+   04 - UTILITY FUNCTIONS
+========================================================= */
 
-   Creates a new line and types characters one by one.
-   Uses textContent to avoid interpreting text as HTML.
-===================================================== */
+function sleep(milliseconds) {
 
-async function typeTerminalLine(container, text, speed) {
+    return new Promise((resolve) => {
+        setTimeout(resolve, milliseconds);
+    });
+
+}
+
+
+/* CREATE TERMINAL LINE */
+
+function createTerminalLine(container, text) {
 
     const line = document.createElement("div");
 
     line.classList.add("terminal-line");
-
-    /*
-       Highlight command lines that begin with "$".
-    */
 
     if (text.startsWith("$")) {
         line.classList.add("terminal-command");
@@ -91,76 +90,72 @@ async function typeTerminalLine(container, text, speed) {
 
     container.appendChild(line);
 
-    /*
-       Preserve empty lines in the terminal.
-    */
+    return line;
 
-    if (text === "") {
-        line.textContent = "\u00A0";
-        return;
-    }
-
-    /*
-       Display instantly when reduced motion is enabled.
-    */
-
-    if (prefersReducedMotion.matches) {
-        line.textContent = text;
-        return;
-    }
-
-    for (const character of text) {
-        line.textContent += character;
-
-        await sleep(speed);
-    }
 }
 
 
-/* =====================================================
-   04 - HERO TERMINAL ANIMATION
+/* =========================================================
+   05 - TERMINAL TYPING ENGINE
+========================================================= */
 
-   Automatically runs when the page loads.
-===================================================== */
+async function typeTerminalLine(
+    container,
+    text,
+    speed = CONFIG.typingSpeed
+) {
 
-async function initializeHeroTerminal() {
+    const line = createTerminalLine(container, text);
 
-    const terminal = document.querySelector(
-        ".terminal-flow"
+
+    /* EMPTY TERMINAL LINE */
+
+    if (text === "") {
+
+        line.textContent = "\u00A0";
+
+        return;
+
+    }
+
+
+    /* REDUCED MOTION MODE */
+
+    if (prefersReducedMotion.matches) {
+
+        line.textContent = text;
+
+        return;
+
+    }
+
+
+    /* CHARACTER-BY-CHARACTER TYPING */
+
+    for (const character of text) {
+
+        line.textContent += character;
+
+        await sleep(speed);
+
+    }
+
+}
+
+
+/* =========================================================
+   06 - TERMINAL CURSOR
+========================================================= */
+
+function appendTerminalCursor(container) {
+
+    const existingCursor = container.querySelector(
+        ".terminal-cursor"
     );
 
-    if (!terminal) {
-        return;
+    if (existingCursor) {
+        existingCursor.remove();
     }
-
-    /*
-       Clear any existing terminal content.
-    */
-
-    terminal.textContent = "";
-
-    /*
-       Type each line sequentially.
-    */
-
-    for (const line of terminalText) {
-
-        await typeTerminalLine(
-            terminal,
-            line,
-            CONFIG.typingSpeed
-        );
-
-        await sleep(CONFIG.lineDelay);
-    }
-
-    /*
-       Add a blinking cursor after the final line.
-    */
-
-    const cursorLine = document.createElement("div");
-
-    cursorLine.classList.add("terminal-line");
 
     const cursor = document.createElement("span");
 
@@ -168,142 +163,239 @@ async function initializeHeroTerminal() {
 
     cursor.textContent = "█";
 
-    cursorLine.appendChild(cursor);
+    cursor.setAttribute("aria-hidden", "true");
 
-    terminal.appendChild(cursorLine);
+    container.appendChild(cursor);
+
 }
 
 
-/* =====================================================
-   05 - MOBILE NAVIGATION
+/* =========================================================
+   07 - HERO TERMINAL INITIALIZATION
+========================================================= */
 
-   Opens and closes the hamburger navigation.
-===================================================== */
+async function initializeHeroTerminal() {
 
-function initializeMobileNavigation() {
-
-    const menuButton = document.querySelector(
-        ".menu-toggle"
+    const terminal = document.querySelector(
+        ".terminal-flow"
     );
 
-    const navigation = document.querySelector(
-        ".nav-links"
-    );
 
-    if (!menuButton || !navigation) {
+    /* SAFETY CHECK */
+
+    if (!terminal) {
         return;
     }
 
+
+    /* CLEAR EXISTING TERMINAL CONTENT */
+
+    terminal.replaceChildren();
+
+
+    /* DISPLAY TERMINAL INTRODUCTION */
+
+    for (const line of heroTerminalLines) {
+
+        await typeTerminalLine(
+            terminal,
+            line,
+            CONFIG.typingSpeed
+        );
+
+        if (!prefersReducedMotion.matches) {
+            await sleep(CONFIG.lineDelay);
+        }
+
+    }
+
+
+    /* ADD BLINKING CURSOR */
+
+    appendTerminalCursor(terminal);
+
+}
+
+
+/* =========================================================
+   08 - MOBILE NAVIGATION
+========================================================= */
+
+function initializeMobileNavigation() {
+
+    const menuToggle = document.getElementById(
+        "menu-toggle"
+    );
+
+    const navLinks = document.getElementById(
+        "nav-links"
+    );
+
+
+    /* SAFETY CHECK */
+
+    if (!menuToggle || !navLinks) {
+        return;
+    }
+
+
+    /* OPEN MOBILE MENU */
+
+    function openMenu() {
+
+        navLinks.classList.add("active");
+
+        menuToggle.setAttribute(
+            "aria-expanded",
+            "true"
+        );
+
+        menuToggle.textContent = "✕";
+
+    }
+
+
+    /* CLOSE MOBILE MENU */
+
     function closeMenu() {
 
-        navigation.classList.remove("active");
+        navLinks.classList.remove("active");
 
-        menuButton.setAttribute(
+        menuToggle.setAttribute(
             "aria-expanded",
             "false"
         );
+
+        menuToggle.textContent = "☰";
+
     }
 
-    /*
-       Toggle navigation on hamburger click.
-    */
 
-    menuButton.addEventListener("click", () => {
+    /* TOGGLE MOBILE MENU */
 
-        const isOpen = navigation.classList.toggle(
+    menuToggle.addEventListener("click", () => {
+
+        const isOpen = navLinks.classList.contains(
             "active"
         );
 
-        menuButton.setAttribute(
-            "aria-expanded",
-            String(isOpen)
-        );
+        if (isOpen) {
+
+            closeMenu();
+
+        } else {
+
+            openMenu();
+
+        }
+
     });
 
-    /*
-       Close menu after selecting a navigation link.
-    */
 
-    navigation.querySelectorAll("a").forEach(link => {
+    /* CLOSE MENU AFTER SELECTING A LINK */
+
+    navLinks.querySelectorAll("a").forEach((link) => {
 
         link.addEventListener("click", closeMenu);
 
     });
 
-    /*
-       Close menu when Escape is pressed.
-    */
 
-    document.addEventListener("keydown", event => {
+    /* CLOSE MENU WHEN ESCAPE IS PRESSED */
 
-        if (event.key === "Escape") {
+    document.addEventListener("keydown", (event) => {
+
+        if (
+            event.key === "Escape" &&
+            navLinks.classList.contains("active")
+        ) {
+
+            closeMenu();
+
+            menuToggle.focus();
+
+        }
+
+    });
+
+
+    /* CLOSE MENU WHEN CLICKING OUTSIDE */
+
+    document.addEventListener("click", (event) => {
+
+        const clickedInsideMenu = navLinks.contains(
+            event.target
+        );
+
+        const clickedToggle = menuToggle.contains(
+            event.target
+        );
+
+        if (!clickedInsideMenu && !clickedToggle) {
             closeMenu();
         }
 
     });
 
-    /*
-       Close mobile navigation when returning
-       to desktop screen width.
-    */
+
+    /* RESET MENU ON DESKTOP */
 
     window.addEventListener("resize", () => {
 
-        if (window.innerWidth > 768) {
+        if (window.innerWidth > CONFIG.mobileBreakpoint) {
             closeMenu();
         }
 
     });
+
 }
 
 
-/* =====================================================
-   06 - VAULT TERMINAL MESSAGE
-
-   These messages appear when unlocking a section.
-
-   This is a visual terminal simulation,
-   not real encryption or authentication.
-===================================================== */
+/* =========================================================
+   09 - VAULT TERMINAL MESSAGES
+========================================================= */
 
 function getVaultMessages(vaultName) {
 
     return [
+
         `$ access ${vaultName}`,
+
         "[*] Establishing secure session...",
+
         "[*] Verifying archive integrity...",
+
         "[*] Loading requested directory...",
+
         "[+] Access granted.",
+
         "[+] Archive unlocked successfully."
+
     ];
+
 }
 
 
-/* =====================================================
-   07 - VAULT TERMINAL ANIMATION
-
-   Displays simulated security terminal messages
-   one line at a time.
-===================================================== */
+/* =========================================================
+   10 - VAULT TERMINAL ANIMATION
+========================================================= */
 
 async function runVaultTerminal(
     terminal,
     vaultName
 ) {
 
-    /*
-       Reveal terminal output.
-    */
+    terminal.replaceChildren();
 
     terminal.hidden = false;
 
-    /*
-       Clear previous messages.
-    */
 
-    terminal.textContent = "";
+    /* GET TERMINAL OUTPUT */
 
     const messages = getVaultMessages(vaultName);
+
+
+    /* DISPLAY EACH TERMINAL MESSAGE */
 
     for (const message of messages) {
 
@@ -313,98 +405,133 @@ async function runVaultTerminal(
             CONFIG.vaultTypingSpeed
         );
 
-        await sleep(CONFIG.vaultLineDelay);
+        if (!prefersReducedMotion.matches) {
+            await sleep(CONFIG.vaultLineDelay);
+        }
+
     }
+
+
+    /* ADD TERMINAL CURSOR */
+
+    appendTerminalCursor(terminal);
+
 }
 
 
-/* =====================================================
-   08 - VAULT LOCK/UNLOCK ENGINE
+/* =========================================================
+   11 - INTERACTIVE VAULT SYSTEM
 
-   Only the following sections have vault functionality:
+   LOCKED SECTIONS:
+       01 - PASSIONS
+       02 - WRITEUPS
+       03 - FUTURE ROADMAP
 
-   - Passions
-   - Writeups
-   - Future Roadmap
+   ALWAYS VISIBLE:
+       ABOUT ME
+       PORTFOLIO
+       CERTIFICATIONS
+       CONTACT
 
-   About, Portfolio, Certifications, and Contact
-   remain visible at all times.
-===================================================== */
+   NOTE:
+       Vaults are visual interactions, not real encryption.
+========================================================= */
 
 function initializeVaultSystem() {
 
     const vaultButtons = document.querySelectorAll(
+
         "#passions .vault-toggle, " +
+
         "#writeups .vault-toggle, " +
+
         "#future .vault-toggle"
+
     );
 
-    vaultButtons.forEach(button => {
 
-        /*
-           Read target elements from HTML data attributes.
-        */
+    vaultButtons.forEach((button) => {
 
-        const contentId = button.dataset.target;
+
+        /* READ VAULT CONFIGURATION */
+
+        const targetId = button.dataset.target;
 
         const terminalId = button.dataset.terminal;
 
-        const vaultName = button.dataset.name || "archive/";
+        const vaultName = button.dataset.name;
 
-        const openLabel = button.dataset.open || "[ unlock ]";
+        const openLabel = button.dataset.open;
 
-        const closeLabel = button.dataset.close || "[ lock ]";
+        const closeLabel = button.dataset.close;
 
-        const content = document.getElementById(contentId);
 
-        const terminal = document.getElementById(terminalId);
+        /* FIND ASSOCIATED ELEMENTS */
+
+        const content = document.getElementById(
+            targetId
+        );
+
+        const terminal = document.getElementById(
+            terminalId
+        );
+
+
+        /* SAFETY CHECK */
 
         if (!content || !terminal) {
             return;
         }
 
-        /*
-           Ensure vault starts locked.
-        */
+
+        /* INITIAL LOCKED STATE */
 
         content.hidden = true;
 
         terminal.hidden = true;
 
-        button.textContent = openLabel;
+        content.classList.remove("show");
 
         button.setAttribute(
             "aria-expanded",
             "false"
         );
 
-        /*
-           Prevent repeated clicks while the
-           unlocking animation is running.
-        */
+        button.textContent = openLabel;
 
-        let isBusy = false;
+
+        /* VAULT CLICK HANDLER */
 
         button.addEventListener("click", async () => {
 
-            if (isBusy) {
+
+            /* PREVENT MULTIPLE SIMULTANEOUS EXECUTIONS */
+
+            if (button.disabled) {
                 return;
             }
 
-            /*
-               If the vault is already open,
-               lock it immediately.
-            */
 
-            if (!content.hidden) {
+            /* CHECK CURRENT VAULT STATE */
+
+            const isOpen = button.getAttribute(
+                "aria-expanded"
+            ) === "true";
+
+
+            /* ==========================================
+               LOCK EXISTING VAULT
+            ========================================== */
+
+            if (isOpen) {
 
                 content.hidden = true;
 
-                content.classList.remove("show");
-
                 terminal.hidden = true;
 
-                terminal.textContent = "";
+                content.classList.remove("show");
+
+                terminal.replaceChildren();
 
                 button.textContent = openLabel;
 
@@ -414,32 +541,60 @@ function initializeVaultSystem() {
                 );
 
                 return;
+
             }
 
-            /*
-               Begin unlocking sequence.
-            */
 
-            isBusy = true;
+            /* ==========================================
+               UNLOCK VAULT
+            ========================================== */
 
             button.disabled = true;
 
-            button.setAttribute(
-                "aria-busy",
-                "true"
-            );
+            button.textContent = "[ accessing archive... ]";
+
+            button.setAttribute("aria-busy", "true");
+
 
             try {
+
+
+                /* RUN TERMINAL ANIMATION */
 
                 await runVaultTerminal(
                     terminal,
                     vaultName
                 );
 
-                /*
-                   Reveal vault content after
-                   terminal animation completes.
-                */
+
+                /* REVEAL VAULT CONTENT */
+
+                content.hidden = false;
+
+                content.classList.add("show");
+
+
+                /* UPDATE BUTTON STATE */
+
+                button.textContent = closeLabel;
+
+                button.setAttribute(
+                    "aria-expanded",
+                    "true"
+                );
+
+
+            } catch (error) {
+
+
+                /* FALLBACK IF ANIMATION FAILS */
+
+                console.error(
+                    "Vault animation failed:",
+                    error
+                );
+
+                terminal.hidden = true;
 
                 content.hidden = false;
 
@@ -452,9 +607,11 @@ function initializeVaultSystem() {
                     "true"
                 );
 
+
             } finally {
 
-                isBusy = false;
+
+                /* RESTORE BUTTON INTERACTION */
 
                 button.disabled = false;
 
@@ -465,100 +622,223 @@ function initializeVaultSystem() {
         });
 
     });
+
 }
 
 
-/* =====================================================
-   09 - SCROLL REVEAL ANIMATION
+/* =========================================================
+   12 - CERTIFICATE VISIBILITY
 
-   Animates sections and cards when they enter
-   the viewport.
+   CERTIFICATES:
+       01 - CPTS
+       02 - CWES
+       03 - ISO/IEC 27001:2022 Associate
+       04 - Mythical
+       05 - Puppet
 
-   Vault content is not selected here because
-   it has its own unlock animation.
-===================================================== */
+   CERTIFICATES MUST NEVER DEPEND ON SCROLL ANIMATIONS.
+========================================================= */
+
+function initializeCertificates() {
+
+    const certificateCards = document.querySelectorAll(
+        "#certs .cert-card"
+    );
+
+
+    /* ENSURE ALL CERTIFICATE CARDS REMAIN VISIBLE */
+
+    certificateCards.forEach((card) => {
+
+        card.classList.remove("reveal");
+
+        card.classList.remove("active");
+
+        card.hidden = false;
+
+    });
+
+
+    /* CERTIFICATE IMAGE VALIDATION */
+
+    const certificateImages = document.querySelectorAll(
+        "#certs .cert-card img"
+    );
+
+    certificateImages.forEach((image) => {
+
+        function reportImageError() {
+
+            console.error(
+                "[!] Certificate image failed to load:",
+                image.getAttribute("src")
+            );
+
+        }
+
+        image.addEventListener(
+            "error",
+            reportImageError
+        );
+
+        if (image.complete && image.naturalWidth === 0) {
+
+            reportImageError();
+
+        }
+
+    });
+
+
+    /* REPORT DETECTED CERTIFICATE CARDS */
+
+    console.log(
+
+        `%c[+] Certificate cards detected: ${certificateCards.length}`,
+
+        "color: #00ff88; font-weight: bold;"
+
+    );
+
+    if (certificateCards.length < 5) {
+
+        console.warn(
+
+            "[!] Expected at least 5 certificate cards. " +
+
+            "Check index.html and the deployed version."
+
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   13 - SCROLL REVEAL ANIMATIONS
+
+   INCLUDED:
+       PORTFOLIO CARDS
+       TERMINAL WINDOW
+       PROFILE CARD
+
+   EXCLUDED:
+       ALL CERTIFICATE CARDS
+========================================================= */
 
 function initializeScrollReveal() {
 
     const revealElements = document.querySelectorAll(
-        ".section, " +
-        ".card, " +
-        ".cert-card, " +
+
+        "#portfolio .card, " +
+
         ".terminal-window, " +
+
         ".profile-card"
+
     );
 
-    /*
-       If reduced motion is enabled, do not
-       apply scroll-based animations.
-    */
 
-    if (prefersReducedMotion.matches) {
+    /* SAFETY CHECK */
 
-        revealElements.forEach(element => {
-            element.classList.add("active");
-        });
-
+    if (revealElements.length === 0) {
         return;
     }
 
-    /*
-       Fallback for older browsers.
-    */
 
-    if (!("IntersectionObserver" in window)) {
+    /* ACCESSIBILITY & BROWSER FALLBACK */
 
-        revealElements.forEach(element => {
+    if (
+        prefersReducedMotion.matches ||
+        !("IntersectionObserver" in window)
+    ) {
+
+        revealElements.forEach((element) => {
+
+            element.classList.remove("reveal");
+
             element.classList.add("active");
+
         });
 
         return;
+
     }
 
-    /*
-       Apply reveal class before observation.
-    */
 
-    revealElements.forEach(element => {
-        element.classList.add("reveal");
-    });
+    /* CREATE INTERSECTION OBSERVER */
 
-    const observer = new IntersectionObserver(
-        (entries, observerInstance) => {
+    try {
 
-            entries.forEach(entry => {
+        const observer = new IntersectionObserver(
 
-                if (!entry.isIntersecting) {
-                    return;
-                }
+            (entries, currentObserver) => {
 
-                entry.target.classList.add("active");
+                entries.forEach((entry) => {
 
-                observerInstance.unobserve(
-                    entry.target
-                );
+                    if (entry.isIntersecting) {
 
-            });
+                        entry.target.classList.add("active");
 
-        },
-        {
-            threshold: 0.08,
-            rootMargin: "0px 0px -30px 0px"
-        }
-    );
+                        currentObserver.unobserve(
+                            entry.target
+                        );
 
-    revealElements.forEach(element => {
-        observer.observe(element);
-    });
+                    }
+
+                });
+
+            },
+
+            {
+
+                threshold: CONFIG.revealThreshold,
+
+                rootMargin: "0px 0px -20px 0px"
+
+            }
+
+        );
+
+
+        /* REGISTER PORTFOLIO AND HERO ELEMENTS */
+
+        revealElements.forEach((element) => {
+
+            element.classList.add("reveal");
+
+            observer.observe(element);
+
+        });
+
+
+    } catch (error) {
+
+
+        /* FALLBACK IF SCROLL ANIMATION FAILS */
+
+        console.warn(
+            "Scroll reveal initialization failed:",
+            error
+        );
+
+        revealElements.forEach((element) => {
+
+            element.classList.remove("reveal");
+
+            element.classList.add("active");
+
+        });
+
+    }
+
 }
 
 
-/* =====================================================
-   10 - SMOOTH NAVIGATION
-
-   Allows navigation links to scroll smoothly
-   to their corresponding sections.
-===================================================== */
+/* =========================================================
+   14 - SMOOTH INTERNAL NAVIGATION
+========================================================= */
 
 function initializeSmoothScrolling() {
 
@@ -566,38 +846,56 @@ function initializeSmoothScrolling() {
         'a[href^="#"]'
     );
 
-    internalLinks.forEach(link => {
 
-        link.addEventListener("click", event => {
+    internalLinks.forEach((link) => {
+
+        link.addEventListener("click", (event) => {
 
             const targetId = link.getAttribute("href");
+
+
+            /* IGNORE EMPTY ANCHORS */
 
             if (!targetId || targetId === "#") {
                 return;
             }
 
-            const target = document.querySelector(
-                targetId
+
+            /* FIND DESTINATION SECTION */
+
+            const target = document.getElementById(
+                targetId.slice(1)
             );
+
+
+            /* SAFETY CHECK */
 
             if (!target) {
                 return;
             }
 
+
+            /* PREVENT DEFAULT NAVIGATION */
+
             event.preventDefault();
 
+
+            /* SCROLL TO SECTION */
+
             target.scrollIntoView({
+
                 behavior: prefersReducedMotion.matches
                     ? "auto"
                     : "smooth",
+
                 block: "start"
+
             });
 
-            /*
-               Preserve the destination in the URL.
-            */
 
-            if (window.history.replaceState) {
+            /* UPDATE URL HASH */
+
+            try {
 
                 window.history.replaceState(
                     null,
@@ -605,30 +903,183 @@ function initializeSmoothScrolling() {
                     targetId
                 );
 
+            } catch (error) {
+
+                console.warn(
+                    "Unable to update URL hash:",
+                    error
+                );
+
             }
 
         });
 
     });
+
 }
 
 
-/* =====================================================
-   11 - INITIALIZE WEBSITE
+/* =========================================================
+   15 - DYNAMIC FOOTER YEAR
+========================================================= */
 
-   Runs after the HTML document is ready.
-===================================================== */
+function initializeFooterYear() {
 
-document.addEventListener("DOMContentLoaded", () => {
+    const footerParagraphs = document.querySelectorAll(
+        ".footer p"
+    );
+
+    const copyright = footerParagraphs[1];
+
+
+    /* SAFETY CHECK */
+
+    if (!copyright) {
+        return;
+    }
+
+
+    /* UPDATE COPYRIGHT YEAR AUTOMATICALLY */
+
+    const currentYear = new Date().getFullYear();
+
+    copyright.textContent = copyright.textContent.replace(
+
+        /©\s*\d{4}/,
+
+        `© ${currentYear}`
+
+    );
+
+}
+
+
+/* =========================================================
+   16 - PORTFOLIO INITIALIZATION
+========================================================= */
+
+function initializePortfolio() {
+
+
+    /* INITIALIZE CERTIFICATES FIRST */
+
+    initializeCertificates();
+
+
+    /* INITIALIZE MOBILE NAVIGATION */
 
     initializeMobileNavigation();
 
+
+    /* INITIALIZE INTERACTIVE VAULTS */
+
     initializeVaultSystem();
+
+
+    /* INITIALIZE SCROLL ANIMATIONS */
 
     initializeScrollReveal();
 
+
+    /* INITIALIZE SMOOTH NAVIGATION */
+
     initializeSmoothScrolling();
 
-    initializeHeroTerminal();
 
-});
+    /* UPDATE FOOTER YEAR */
+
+    initializeFooterYear();
+
+
+    /* START HERO TERMINAL */
+
+    initializeHeroTerminal().catch((error) => {
+
+        console.error(
+            "Hero terminal initialization failed:",
+            error
+        );
+
+        const terminal = document.querySelector(
+            ".terminal-flow"
+        );
+
+        if (terminal) {
+
+            terminal.replaceChildren();
+
+            heroTerminalLines.forEach((text) => {
+
+                const line = createTerminalLine(
+                    terminal,
+                    text
+                );
+
+                line.textContent = text || "\u00A0";
+
+            });
+
+        }
+
+    });
+
+
+    /* DEVELOPMENT CONSOLE MESSAGES */
+
+    console.log(
+
+        "%c[+] Portfolio initialized successfully.",
+
+        "color: #00ff88; font-weight: bold;"
+
+    );
+
+    console.log(
+
+        "%c[+] Certificate visibility safeguards initialized.",
+
+        "color: #00ff88;"
+
+    );
+
+    console.log(
+
+        "%c[+] All security modules operational.",
+
+        "color: #00ff88;"
+
+    );
+
+}
+
+
+/* =========================================================
+   17 - DOM READY
+========================================================= */
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+
+        "DOMContentLoaded",
+
+        initializePortfolio,
+
+        { once: true }
+
+    );
+
+} else {
+
+    initializePortfolio();
+
+}
+
+
+/* =========================================================
+   END OF MAIN JAVASCRIPT
+
+   Stay Curious.
+   Keep Learning.
+   Never Stop Exploring.
+========================================================= */

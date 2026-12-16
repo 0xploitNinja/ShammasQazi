@@ -1,27 +1,12 @@
 
 /* =========================================================
-   SHAMMAS QAZI - CYBERSECURITY PORTFOLIO
-   MAIN STYLESHEET
-
-   01. Theme and reset
-   02. Navigation
-   03. Hero and terminal
-   04. Status panel
-   05. Buttons
-   06. General sections
-   07. Portfolio cards
-   08. Certifications
-   09. Vault system
-   10. Contact
-   11. Footer
-   12. Scroll animations
-   13. Responsive layouts
-   14. Accessibility
+   SHAMMAS QAZI - SECURITY PORTFOLIO
+   DARK TERMINAL THEME
 ========================================================= */
 
 
 /* =========================================================
-   01 - THEME VARIABLES
+   01 - ROOT VARIABLES
 ========================================================= */
 
 :root {
@@ -32,29 +17,27 @@
 
     --accent: #00ff88;
     --accent-hover: #70ffb3;
-    --accent-muted: rgba(0, 255, 136, 0.12);
+    --accent-muted: rgba(0, 255, 136, 0.08);
 
     --text-primary: #e6f2eb;
     --text-secondary: #a1b5a8;
     --text-muted: #718779;
 
-    --border: rgba(0, 255, 136, 0.20);
-    --border-hover: rgba(0, 255, 136, 0.65);
+    --border: rgba(0, 255, 136, 0.15);
+    --border-hover: rgba(0, 255, 136, 0.55);
 
-    --shadow-green: 0 0 25px rgba(0, 255, 136, 0.12);
-
-    --font-main: "JetBrains Mono", monospace;
+    --shadow: 0 10px 40px rgba(0, 0, 0, 0.30);
+    --glow: 0 0 25px rgba(0, 255, 136, 0.10);
 
     --container-width: 1200px;
-
+    --font-main: "JetBrains Mono", monospace;
     --radius: 12px;
-
     --transition: 0.3s ease;
 }
 
 
 /* =========================================================
-   GLOBAL RESET
+   02 - GLOBAL RESET
 ========================================================= */
 
 * {
@@ -69,24 +52,17 @@ html {
 }
 
 body {
+    font-family: var(--font-main);
     background: var(--bg-primary);
     color: var(--text-primary);
-
-    font-family: var(--font-main);
     font-size: 14px;
     line-height: 1.8;
-
     overflow-x: hidden;
-    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
 }
 
-button,
-a {
-    -webkit-tap-highlight-color: transparent;
-}
-
-button {
-    font: inherit;
+[hidden] {
+    display: none !important;
 }
 
 a {
@@ -94,10 +70,13 @@ a {
     text-decoration: none;
 }
 
+button {
+    font-family: inherit;
+}
+
 img {
-    max-width: 100%;
-    height: auto;
     display: block;
+    max-width: 100%;
 }
 
 ::selection {
@@ -105,21 +84,36 @@ img {
     color: var(--bg-primary);
 }
 
-/*
-   Critical:
-   HTML's hidden attribute must always hide an element.
-
-   This prevents locked vault content from appearing
-   because of conflicting display properties.
-*/
-
-[hidden] {
-    display: none !important;
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 5px;
 }
 
 
 /* =========================================================
-   02 - NAVIGATION
+   03 - SCROLLBAR
+========================================================= */
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+    background: #214432;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+}
+
+
+/* =========================================================
+   04 - NAVIGATION BAR
 ========================================================= */
 
 .navbar {
@@ -131,277 +125,271 @@ img {
     min-height: 76px;
 
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
 
-    padding: 16px max(
-        24px,
-        calc((100vw - var(--container-width)) / 2)
-    );
+    padding: 18px max(24px, calc((100% - 1152px) / 2));
 
-    background: rgba(8, 13, 11, 0.94);
+    background: rgba(8, 13, 11, 0.95);
+    backdrop-filter: blur(15px);
+
     border-bottom: 1px solid var(--border);
-
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
 }
 
 .logo {
     color: var(--accent);
-    font-weight: 700;
     font-size: 17px;
-
+    font-weight: 700;
     letter-spacing: -0.5px;
     white-space: nowrap;
-
-    transition: color var(--transition);
+    transition: var(--transition);
 }
 
 .logo:hover {
     color: var(--accent-hover);
+    text-shadow: 0 0 15px rgba(0, 255, 136, 0.35);
 }
 
 .nav-links {
-    list-style: none;
-
     display: flex;
     align-items: center;
-    gap: 22px;
-}
-
-.nav-links li {
+    gap: 24px;
     list-style: none;
 }
 
 .nav-links a {
+    position: relative;
     color: var(--text-secondary);
     font-size: 12px;
-    font-weight: 500;
-
-    transition: color var(--transition);
+    transition: var(--transition);
 }
 
-.nav-links a:hover,
-.nav-links a:focus-visible {
+.nav-links a::after {
+    content: "";
+    position: absolute;
+    bottom: -7px;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background: var(--accent);
+    transition: width 0.3s ease;
+}
+
+.nav-links a:hover {
     color: var(--accent);
 }
+
+.nav-links a:hover::after {
+    width: 100%;
+}
+
+
+/* MOBILE NAVIGATION BUTTON */
 
 .menu-toggle {
     display: none;
-
-    border: 1px solid var(--border);
-    border-radius: 7px;
-
+    padding: 5px 10px;
     background: transparent;
     color: var(--accent);
-
+    border: 1px solid var(--border);
+    border-radius: 6px;
     font-size: 22px;
-    line-height: 1;
-
-    padding: 8px 12px;
     cursor: pointer;
 }
 
 
 /* =========================================================
-   03 - HERO SECTION
+   05 - HERO SECTION
 ========================================================= */
 
 .hero {
-    width: 100%;
     max-width: var(--container-width);
-
     margin: 0 auto;
-
-    padding: 95px 24px 75px;
+    padding: 85px 24px 55px;
 }
 
 .hero-grid {
     display: grid;
-
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-
-    gap: 30px;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 25px;
     align-items: stretch;
 }
 
 
 /* =========================================================
-   HERO TERMINAL WINDOW
+   06 - TERMINAL WINDOW
 ========================================================= */
 
 .terminal-window {
-    background: var(--bg-terminal);
-
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-
-    overflow: hidden;
-
+    min-width: 0;
     min-height: 385px;
 
-    box-shadow: var(--shadow-green);
+    background: var(--bg-terminal);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+
+    overflow: hidden;
+    transition: var(--transition);
 }
 
-.terminal-header {
-    height: 46px;
+.terminal-window:hover {
+    border-color: var(--border-hover);
+    box-shadow: var(--glow);
+}
 
+
+/* TERMINAL HEADER */
+
+.terminal-header {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
 
-    padding: 0 17px;
+    padding: 14px 18px;
 
-    background: #121b15;
+    background: var(--bg-secondary);
     border-bottom: 1px solid var(--border);
 }
 
 .dot {
     width: 10px;
     height: 10px;
-
-    display: inline-block;
     border-radius: 50%;
-
     flex-shrink: 0;
 }
 
 .dot.red {
-    background: #ff605c;
+    background: #ff5f56;
 }
 
 .dot.yellow {
-    background: #ffbd44;
+    background: #ffbd2e;
 }
 
 .dot.green {
-    background: #00ca4e;
+    background: #27c93f;
 }
 
 .terminal-title {
-    margin-left: 12px;
-
+    margin-left: 10px;
     color: var(--text-muted);
     font-size: 11px;
-    font-weight: 500;
 }
 
-.terminal-body {
-    padding: 24px;
 
-    color: var(--text-primary);
+/* TERMINAL BODY */
+
+.terminal-body {
+    padding: 25px;
     font-size: 12px;
     line-height: 1.9;
-
+    color: var(--text-primary);
     overflow-wrap: anywhere;
-    word-break: normal;
 }
 
 .terminal-flow {
-    min-height: 330px;
+    min-height: 325px;
 }
 
 .terminal-line {
-    min-height: 22px;
+    min-height: 1.9em;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
 
 .terminal-command {
     color: var(--accent);
-    font-weight: 700;
+    font-weight: 500;
 }
+
+
+/* BLINKING TERMINAL CURSOR */
 
 .terminal-cursor {
     display: inline-block;
-
     color: var(--accent);
-
-    animation: cursorBlink 1s steps(1) infinite;
+    animation: cursor-blink 1s step-end infinite;
 }
 
-@keyframes cursorBlink {
-    0%,
-    49% {
+@keyframes cursor-blink {
+    0%, 100% {
         opacity: 1;
     }
 
-    50%,
-    100% {
+    50% {
         opacity: 0;
     }
 }
 
 
 /* =========================================================
-   04 - STATUS PANEL
+   07 - OPERATIONAL STATUS CARD
 ========================================================= */
 
 .profile-card {
-    background: var(--bg-secondary);
-
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-
-    padding: 26px;
-
+    min-width: 0;
     min-height: 385px;
 
-    box-shadow: var(--shadow-green);
+    padding: 30px;
 
-    display: flex;
-    flex-direction: column;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+
+    transition: var(--transition);
+}
+
+.profile-card:hover {
+    border-color: var(--border-hover);
+    box-shadow: var(--glow);
 }
 
 .profile-card h3 {
     color: var(--accent);
-
-    font-size: 15px;
-    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 1px;
 
     margin-bottom: 25px;
-    padding-bottom: 14px;
+    padding-bottom: 15px;
 
     border-bottom: 1px solid var(--border);
-
-    letter-spacing: 0.4px;
 }
 
 .profile-items {
     display: flex;
     flex-direction: column;
-
-    gap: 12px;
+    gap: 16px;
 }
 
 .profile-items p {
-    color: var(--text-secondary);
+    position: relative;
+    padding-left: 17px;
 
+    color: var(--text-secondary);
     font-size: 12px;
     line-height: 1.8;
-
-    overflow-wrap: anywhere;
 }
 
 .profile-items p::before {
-    content: "> ";
-
+    content: "+";
+    position: absolute;
+    top: 0;
+    left: 0;
     color: var(--accent);
     font-weight: 700;
 }
 
 
 /* =========================================================
-   05 - HERO BUTTONS
+   08 - HERO BUTTONS
 ========================================================= */
 
 .hero-buttons {
     display: flex;
-    align-items: center;
     flex-wrap: wrap;
-
     gap: 15px;
-
     margin-top: 30px;
 }
 
@@ -413,27 +401,22 @@ img {
     padding: 12px 24px;
 
     background: var(--accent);
-    color: #061009;
+    color: var(--bg-primary);
 
     border: 1px solid var(--accent);
-    border-radius: 7px;
+    border-radius: 6px;
 
     font-size: 12px;
     font-weight: 700;
 
-    transition:
-        background var(--transition),
-        color var(--transition),
-        transform var(--transition),
-        box-shadow var(--transition);
+    transition: var(--transition);
 }
 
 .btn:hover {
     background: var(--accent-hover);
-
+    border-color: var(--accent-hover);
     transform: translateY(-3px);
-
-    box-shadow: 0 5px 25px rgba(0, 255, 136, 0.18);
+    box-shadow: 0 0 25px rgba(0, 255, 136, 0.20);
 }
 
 .btn-outline {
@@ -448,51 +431,55 @@ img {
 
 
 /* =========================================================
-   06 - GENERAL SECTIONS
+   09 - GENERAL SECTION STYLING
 ========================================================= */
 
 .section {
     max-width: var(--container-width);
-
     margin: 0 auto;
-
     padding: 75px 24px;
-
-    border-top: 1px solid rgba(0, 255, 136, 0.08);
+    scroll-margin-top: 20px;
 }
 
 .section h2 {
+    position: relative;
+
     color: var(--accent);
-
-    font-size: clamp(19px, 2.5vw, 26px);
+    font-size: clamp(20px, 3vw, 26px);
     font-weight: 700;
+    letter-spacing: -0.5px;
 
-    line-height: 1.5;
-
-    margin-bottom: 22px;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
 
     overflow-wrap: anywhere;
 }
 
-.section > p {
-    color: var(--text-secondary);
+.section h2::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
 
-    font-size: 13px;
-    line-height: 1.9;
+    width: 65px;
+    height: 2px;
 
-    margin-bottom: 30px;
-
-    max-width: 900px;
+    background: var(--accent);
+    box-shadow: 0 0 10px rgba(0, 255, 136, 0.25);
 }
 
-.static-content {
+.section > p {
     color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.9;
+    max-width: 900px;
+    margin-bottom: 30px;
 }
 
 .static-content > p {
+    color: var(--text-secondary);
     font-size: 13px;
     line-height: 2;
-
     margin-bottom: 20px;
 }
 
@@ -502,253 +489,366 @@ img {
 
 
 /* =========================================================
-   07 - PORTFOLIO GRID
-   3 columns desktop
-   2 columns tablet
-   1 column mobile
+   10 - ABOUT ME
 ========================================================= */
 
-.card-grid {
-    display: grid;
-
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-
-    gap: 22px;
-}
-
-.card {
-    position: relative;
+#about-content {
+    padding: 30px;
 
     background: var(--bg-card);
-
     border: 1px solid var(--border);
     border-radius: var(--radius);
+    box-shadow: var(--shadow);
 
-    padding: 26px;
-
-    min-width: 0;
-    min-height: 245px;
-
-    transition:
-        transform var(--transition),
-        border-color var(--transition),
-        background var(--transition),
-        box-shadow var(--transition);
+    transition: var(--transition);
 }
 
-.card::before {
-    content: "";
-
-    position: absolute;
-
-    top: 0;
-    left: 0;
-
-    width: 0;
-    height: 2px;
-
-    background: var(--accent);
-
-    transition: width 0.4s ease;
-}
-
-.card:hover {
-    transform: translateY(-7px);
-
-    background: #132119;
-
+#about-content:hover {
     border-color: var(--border-hover);
-
-    box-shadow: 0 10px 30px rgba(0, 255, 136, 0.10);
-}
-
-.card:hover::before {
-    width: 100%;
-}
-
-.card h3 {
-    color: var(--accent);
-
-    font-size: 14px;
-    font-weight: 700;
-
-    line-height: 1.65;
-
-    margin-bottom: 15px;
-
-    overflow-wrap: anywhere;
-}
-
-.card p {
-    color: var(--text-secondary);
-
-    font-size: 12px;
-    line-height: 1.9;
-
-    overflow-wrap: anywhere;
 }
 
 
 /* =========================================================
-   08 - CERTIFICATIONS
+   11 - PORTFOLIO GRID
 ========================================================= */
 
-.cert-grid {
+.card-grid {
     display: grid;
-
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-
-    gap: 30px;
-
-    align-items: stretch;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
 }
+
+
+/* =========================================================
+   12 - PORTFOLIO CARDS
+========================================================= */
+
+.card {
+    position: relative;
+
+    min-width: 0;
+    min-height: 245px;
+
+    padding: 26px;
+
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+
+    overflow: hidden;
+
+    transition:
+        transform 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 2px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--accent),
+        transparent
+    );
+
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-7px);
+    border-color: var(--border-hover);
+    box-shadow: 0 12px 35px rgba(0, 255, 136, 0.08);
+}
+
+.card:hover::before {
+    opacity: 1;
+}
+
+.card h3 {
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.7;
+    margin-bottom: 17px;
+}
+
+.card p {
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+
+/* CENTER THE LAST PORTFOLIO CARD */
+
+@media (min-width: 1051px) {
+    .card-grid > .card:last-child:nth-child(3n + 1) {
+        grid-column: 2;
+    }
+}
+
+
+/* =========================================================
+   13 - CERTIFICATIONS SECTION
+
+   DESKTOP:
+       CPTS | CWES | ISO 27001
+          MYTHICAL | PUPPET
+
+   TABLET:
+       TWO CARDS PER ROW
+
+   MOBILE:
+       ONE CARD PER ROW
+========================================================= */
+
+#certs {
+    opacity: 1;
+    visibility: visible;
+}
+
+#certs-content {
+    display: block;
+    opacity: 1;
+    visibility: visible;
+    overflow: visible;
+}
+
+.cert-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+
+    width: 100%;
+    gap: 24px;
+
+    opacity: 1;
+    visibility: visible;
+    overflow: visible;
+}
+
+
+/* =========================================================
+   14 - CERTIFICATION CARDS
+
+   ALWAYS VISIBLE
+   NO JAVASCRIPT DEPENDENCY
+========================================================= */
 
 .cert-card {
     position: relative;
 
-    background: var(--bg-card);
+    flex: 0 0 calc((100% - 48px) / 3);
 
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-
-    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 
     min-width: 0;
 
+    padding: 24px;
+
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+
     text-align: center;
+    overflow: visible;
+
+    opacity: 1;
+    visibility: visible;
 
     transition:
-        transform var(--transition),
-        border-color var(--transition),
-        box-shadow var(--transition);
+        transform 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
 }
 
 .cert-card:hover {
+    z-index: 10;
     transform: translateY(-5px);
-
     border-color: var(--border-hover);
-
     box-shadow: 0 10px 35px rgba(0, 255, 136, 0.12);
 }
+
+
+/* =========================================================
+   15 - CERTIFICATE IMAGES
+========================================================= */
 
 .cert-card img {
     display: block;
 
     width: 100%;
-    height: auto;
+    height: 220px;
 
     object-fit: contain;
+
+    background: var(--bg-terminal);
 
     border: 1px solid var(--border);
     border-radius: 6px;
 
     margin-bottom: 22px;
 
+    opacity: 1;
+    visibility: visible;
+
     transition:
         transform 0.35s ease,
-        box-shadow 0.35s ease;
+        box-shadow 0.35s ease,
+        border-color 0.35s ease;
 }
+
+
+/* CERTIFICATE HOVER ENLARGEMENT */
 
 .cert-card:hover img {
-    transform: scale(1.035);
-
-    box-shadow: 0 0 25px rgba(0, 255, 136, 0.16);
-}
-
-.cert-card h3 {
-    color: var(--accent);
-
-    font-size: 17px;
-    font-weight: 700;
-
-    margin-bottom: 7px;
-}
-
-.cert-card p {
-    color: var(--text-secondary);
-
-    font-size: 12px;
-    line-height: 1.8;
-
-    margin-bottom: 5px;
+    transform: scale(1.15);
+    border-color: var(--border-hover);
+    box-shadow: 0 0 30px rgba(0, 255, 136, 0.20);
 }
 
 
 /* =========================================================
-   09 - VAULT SYSTEM
+   16 - CERTIFICATE TITLES & DESCRIPTIONS
+========================================================= */
 
-   Used ONLY by:
-   - Passions
-   - Writeups
-   - Future Roadmap
+.cert-card h3 {
+    color: var(--accent);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.6;
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
 
-   Other sections remain visible.
+.cert-card p {
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.8;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+.cert-card .cert-description {
+    color: var(--text-secondary);
+    font-size: 11px;
+    line-height: 1.9;
+    margin-top: 5px;
+    margin-bottom: 20px;
+}
+
+
+/* =========================================================
+   17 - CERTIFICATION TYPE LABEL
+========================================================= */
+
+.cert-type {
+    display: inline-block;
+
+    margin-top: auto;
+
+    padding: 7px 12px;
+
+    background: var(--accent-muted);
+    color: var(--accent);
+
+    border: 1px solid var(--border);
+    border-radius: 5px;
+
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.6;
+    letter-spacing: 0.2px;
+}
+
+
+/* =========================================================
+   18 - VAULT SECTIONS
 ========================================================= */
 
 .vault-section {
     position: relative;
 }
 
-.vault-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    min-height: 46px;
-
-    padding: 11px 22px;
-
-    background: transparent;
-
-    color: var(--accent);
-
-    border: 1px solid var(--accent);
-    border-radius: 7px;
-
-    font-size: 12px;
-    font-weight: 700;
-
-    cursor: pointer;
-
-    transition:
-        background var(--transition),
-        color var(--transition),
-        transform var(--transition),
-        box-shadow var(--transition);
-}
-
-.vault-toggle:hover {
-    background: var(--accent-muted);
-
-    color: var(--accent-hover);
-
-    transform: translateY(-2px);
-
-    box-shadow: var(--shadow-green);
-}
-
-.vault-toggle:disabled {
-    opacity: 0.65;
-    cursor: wait;
-    transform: none;
+.vault-section > p {
+    color: var(--text-muted);
+    margin-bottom: 20px;
 }
 
 
 /* =========================================================
-   VAULT TERMINAL OUTPUT
+   19 - VAULT TOGGLE BUTTONS
+========================================================= */
+
+.vault-toggle {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    max-width: 100%;
+
+    padding: 13px 22px;
+
+    background: var(--bg-terminal);
+    color: var(--accent);
+
+    border: 1px solid var(--border-hover);
+    border-radius: 6px;
+
+    font-size: 12px;
+    font-weight: 500;
+
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.vault-toggle:hover {
+    background: var(--accent-muted);
+    border-color: var(--accent);
+    box-shadow: var(--glow);
+    transform: translateY(-2px);
+}
+
+.vault-toggle:disabled {
+    opacity: 0.6;
+    cursor: wait;
+    transform: none;
+}
+
+.vault-toggle[aria-expanded="true"] {
+    background: var(--accent-muted);
+    border-color: var(--accent);
+}
+
+
+/* =========================================================
+   20 - VAULT TERMINAL OUTPUT
 ========================================================= */
 
 .vault-terminal {
+    min-height: 60px;
+    margin-top: 22px;
+    padding: 22px;
+
     background: var(--bg-terminal);
+    color: var(--accent);
 
     border: 1px solid var(--border);
     border-radius: 8px;
-
-    padding: 22px;
-
-    margin-top: 24px;
-
-    color: var(--text-secondary);
 
     font-size: 12px;
     line-height: 1.9;
@@ -756,51 +856,52 @@ img {
     overflow-wrap: anywhere;
 }
 
-.vault-terminal .terminal-command {
-    color: var(--accent);
+.vault-terminal .terminal-line {
+    min-height: 1.9em;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
-.vault-terminal .terminal-line {
-    min-height: 22px;
+.vault-terminal .terminal-command {
+    color: var(--accent-hover);
 }
 
 
 /* =========================================================
-   VAULT REVEALED CONTENT
+   21 - UNLOCKED VAULT CONTENT
 ========================================================= */
 
 .vault-content {
-    margin-top: 24px;
-
-    padding: 26px;
+    margin-top: 22px;
+    padding: 28px;
 
     background: var(--bg-card);
 
     border: 1px solid var(--border);
     border-radius: var(--radius);
 
-    color: var(--text-secondary);
+    box-shadow: var(--shadow);
 }
 
 .vault-content:not([hidden]) {
-    animation: vaultReveal 0.55s ease both;
+    animation: vault-reveal 0.55s ease forwards;
 }
 
 .vault-content p {
+    color: var(--text-secondary);
     font-size: 13px;
     line-height: 2;
-
-    margin-bottom: 18px;
+    margin-bottom: 20px;
 }
 
 .vault-content p:last-child {
     margin-bottom: 0;
 }
 
-@keyframes vaultReveal {
+@keyframes vault-reveal {
     from {
         opacity: 0;
-        transform: translateY(15px);
+        transform: translateY(12px);
     }
 
     to {
@@ -811,102 +912,93 @@ img {
 
 
 /* =========================================================
-   10 - CONTACT LINKS
+   22 - CONTACT SECTION
 ========================================================= */
+
+#contact-content {
+    padding: 30px;
+
+    background: var(--bg-card);
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    box-shadow: var(--shadow);
+}
 
 .contact-links {
     display: flex;
     flex-wrap: wrap;
-
-    align-items: center;
-
-    gap: 15px;
-
+    gap: 14px;
     margin-top: 25px;
 }
 
 .contact-links a {
     display: inline-flex;
-
     justify-content: center;
     align-items: center;
 
-    padding: 10px 20px;
+    padding: 11px 20px;
 
+    background: var(--bg-terminal);
     color: var(--accent);
 
     border: 1px solid var(--border);
-    border-radius: 7px;
-
-    background: var(--bg-secondary);
+    border-radius: 6px;
 
     font-size: 12px;
-    font-weight: 500;
 
-    transition:
-        background var(--transition),
-        color var(--transition),
-        border-color var(--transition),
-        transform var(--transition);
+    transition: var(--transition);
 }
 
 .contact-links a:hover {
-    color: var(--accent-hover);
-
     background: var(--accent-muted);
-
-    border-color: var(--border-hover);
-
+    border-color: var(--accent);
+    color: var(--accent-hover);
     transform: translateY(-3px);
+    box-shadow: var(--glow);
 }
 
 
 /* =========================================================
-   11 - FOOTER
+   23 - FOOTER
 ========================================================= */
 
 .footer {
-    text-align: center;
+    margin-top: 40px;
+    padding: 40px 24px;
 
-    padding: 40px 24px 45px;
-
-    background: #070c09;
-
+    background: var(--bg-terminal);
     border-top: 1px solid var(--border);
+
+    text-align: center;
 }
 
 .footer p {
     color: var(--text-muted);
-
-    font-size: 11px;
-    line-height: 2;
-
-    margin-bottom: 8px;
+    font-size: 12px;
+    line-height: 1.9;
+    margin-bottom: 10px;
 }
 
 .footer p:first-child {
     color: var(--accent);
+    font-weight: 700;
+    font-size: 14px;
 }
 
 .footer-links {
     display: flex;
-
-    align-items: center;
-    justify-content: center;
-
     flex-wrap: wrap;
-
-    gap: 24px;
-
+    justify-content: center;
+    gap: 22px;
     margin-top: 18px;
 }
 
 .footer-links a {
     color: var(--text-secondary);
-
     font-size: 11px;
-
-    transition: color var(--transition);
+    transition: var(--transition);
 }
 
 .footer-links a:hover {
@@ -915,61 +1007,65 @@ img {
 
 
 /* =========================================================
-   12 - SCROLL REVEAL ANIMATIONS
+   24 - SCROLL REVEAL ANIMATIONS
 
-   JavaScript adds:
-   .reveal
-   .active
+   CERTIFICATES EXCLUDED
 ========================================================= */
 
-.reveal {
+.reveal:not(.cert-card) {
     opacity: 0;
-
     transform: translateY(24px);
 
     transition:
-        opacity 0.7s ease,
-        transform 0.7s ease;
+        opacity 0.65s ease,
+        transform 0.65s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
 }
 
-.reveal.active {
+.reveal.active:not(.cert-card) {
     opacity: 1;
-
     transform: translateY(0);
 }
-
-/*
-   Hover must continue to work after the
-   initial scroll reveal animation.
-*/
 
 .card.reveal.active:hover {
     transform: translateY(-7px);
 }
 
-.cert-card.reveal.active:hover {
-    transform: translateY(-5px);
+
+/* =========================================================
+   25 - CERTIFICATE VISIBILITY SAFEGUARD
+========================================================= */
+
+#certs .cert-card {
+    display: flex !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+#certs .cert-card.reveal:not(.active):not(:hover) {
+    transform: none;
+}
+
+#certs .cert-card img {
+    display: block;
+    opacity: 1;
+    visibility: visible;
 }
 
 
 /* =========================================================
-   13 - RESPONSIVE LAYOUTS
-========================================================= */
-
-
-/* =========================================================
-   TABLET AND SMALL LAPTOPS
+   26 - TABLET RESPONSIVE DESIGN
 ========================================================= */
 
 @media (max-width: 1050px) {
 
     .navbar {
-        padding-left: 24px;
-        padding-right: 24px;
+        padding: 18px 24px;
     }
 
     .nav-links {
-        gap: 14px;
+        gap: 16px;
     }
 
     .nav-links a {
@@ -977,31 +1073,55 @@ img {
     }
 
     .hero-grid {
-        grid-template-columns: 1fr 1fr;
-
+        grid-template-columns: 1.1fr 1fr;
         gap: 20px;
+    }
+
+    .terminal-body {
+        padding: 20px;
+        font-size: 11px;
+    }
+
+    .profile-card {
+        padding: 24px;
+    }
+
+    .profile-items p {
+        font-size: 11px;
     }
 
     .card-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
     }
 
-    .card {
-        min-height: 220px;
+    .cert-grid {
+        gap: 20px;
+    }
+
+    .cert-card {
+        flex: 0 0 calc((100% - 20px) / 2);
+    }
+
+    .cert-card img {
+        height: 210px;
     }
 
 }
 
 
 /* =========================================================
-   MOBILE NAVIGATION BREAKPOINT
+   27 - MOBILE NAVIGATION & HERO
 ========================================================= */
 
 @media (max-width: 768px) {
 
-    .navbar {
-        min-height: 68px;
+    html {
+        scroll-padding-top: 85px;
+    }
 
+    .navbar {
+        min-height: 65px;
         padding: 14px 20px;
     }
 
@@ -1010,32 +1130,27 @@ img {
     }
 
     .menu-toggle {
-        display: inline-flex;
+        display: block;
     }
 
     .nav-links {
         display: none;
 
         position: absolute;
-
         top: 100%;
         left: 0;
-        right: 0;
 
         width: 100%;
 
         flex-direction: column;
         align-items: stretch;
-
         gap: 0;
 
-        padding: 12px 20px 20px;
+        padding: 12px 20px;
 
-        background: rgba(8, 13, 11, 0.98);
-
+        background: var(--bg-secondary);
         border-bottom: 1px solid var(--border);
-
-        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        box-shadow: var(--shadow);
     }
 
     .nav-links.active {
@@ -1048,112 +1163,75 @@ img {
 
     .nav-links a {
         display: block;
-
-        padding: 12px 5px;
-
-        font-size: 13px;
-
-        border-bottom: 1px solid rgba(0, 255, 136, 0.07);
+        padding: 13px 10px;
+        font-size: 12px;
     }
 
+    .nav-links a::after {
+        display: none;
+    }
 
-    /* HERO */
+    .nav-links a:hover {
+        background: var(--accent-muted);
+    }
 
     .hero {
-        padding: 65px 20px 55px;
+        padding: 45px 20px 35px;
     }
 
     .hero-grid {
         grid-template-columns: 1fr;
-
         gap: 20px;
     }
 
-    .terminal-window,
-    .profile-card {
-        min-height: auto;
+    .terminal-window {
+        min-height: 340px;
     }
 
     .terminal-flow {
-        min-height: 280px;
+        min-height: 290px;
+    }
+
+    .terminal-body {
+        font-size: 12px;
     }
 
     .profile-card {
-        padding: 23px;
+        min-height: auto;
+        padding: 25px;
     }
 
-    .hero-buttons {
-        margin-top: 25px;
+    .profile-items {
+        gap: 14px;
     }
 
-
-    /* SECTIONS */
+    .profile-items p {
+        font-size: 12px;
+    }
 
     .section {
-        padding: 60px 20px;
+        padding: 55px 20px;
     }
 
     .section h2 {
-        font-size: 20px;
-    }
-
-
-    /* PORTFOLIO */
-
-    .card-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-
-        gap: 16px;
-    }
-
-    .card {
-        padding: 20px;
-        min-height: auto;
-    }
-
-    .card h3 {
-        font-size: 13px;
-    }
-
-
-    /* CERTIFICATIONS */
-
-    .cert-grid {
-        gap: 18px;
-    }
-
-    .cert-card {
-        padding: 16px;
-    }
-
-    .cert-card h3 {
-        font-size: 15px;
+        font-size: 22px;
     }
 
 }
 
 
 /* =========================================================
-   SMALL MOBILE DEVICES
+   28 - SMALL MOBILE DEVICES
 ========================================================= */
 
 @media (max-width: 600px) {
 
-    .card-grid {
-        grid-template-columns: 1fr;
+    body {
+        font-size: 13px;
     }
 
-    .cert-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .hero-buttons {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .hero-buttons .btn {
-        width: 100%;
+    .hero {
+        padding: 35px 16px 25px;
     }
 
     .terminal-body {
@@ -1165,83 +1243,153 @@ img {
         font-size: 10px;
     }
 
-    .profile-card {
-        padding: 20px;
+    .hero-buttons {
+        flex-direction: column;
+        gap: 12px;
     }
 
-    .profile-items p {
-        font-size: 11px;
+    .hero-buttons .btn {
+        width: 100%;
+    }
+
+    .section {
+        padding: 45px 16px;
+    }
+
+    .section h2 {
+        font-size: 20px;
+        margin-bottom: 22px;
+    }
+
+    .section > p {
+        font-size: 12px;
+    }
+
+    #about-content {
+        padding: 22px;
+    }
+
+    .static-content > p {
+        font-size: 12px;
+    }
+
+    .card-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
     }
 
     .card {
-        padding: 23px;
+        min-height: auto;
+        padding: 22px;
     }
 
     .card h3 {
         font-size: 14px;
     }
 
+    .card p {
+        font-size: 12px;
+    }
+
+
+    /* SINGLE COLUMN CERTIFICATIONS */
+
+    .cert-grid {
+        gap: 18px;
+    }
+
     .cert-card {
+        flex: 0 0 100%;
         padding: 20px;
     }
 
-    .vault-content,
+    .cert-card img {
+        width: 100%;
+        height: auto;
+        max-height: 280px;
+    }
+
+    .cert-card:hover img {
+        transform: scale(1.03);
+    }
+
+    .cert-card h3 {
+        font-size: 15px;
+    }
+
+    .cert-type {
+        margin-top: 15px;
+    }
+
+
+    /* VAULT SECTIONS */
+
+    .vault-toggle {
+        padding: 12px 16px;
+        font-size: 11px;
+    }
+
     .vault-terminal {
-        padding: 18px;
+        padding: 16px;
+        font-size: 11px;
+    }
+
+    .vault-content {
+        padding: 20px;
+    }
+
+    .vault-content p {
+        font-size: 12px;
+    }
+
+
+    /* CONTACT SECTION */
+
+    #contact-content {
+        padding: 22px;
     }
 
     .contact-links {
-        gap: 10px;
+        flex-direction: column;
+        gap: 12px;
     }
 
     .contact-links a {
-        flex: 1 1 130px;
-    }
-
-}
-
-
-/* =========================================================
-   EXTRA SMALL SCREENS
-========================================================= */
-
-@media (max-width: 380px) {
-
-    .hero,
-    .section {
-        padding-left: 15px;
-        padding-right: 15px;
-    }
-
-    .navbar {
-        padding-left: 15px;
-        padding-right: 15px;
-    }
-
-    .logo {
-        font-size: 13px;
-    }
-
-    .terminal-body {
-        font-size: 10px;
-    }
-
-    .vault-toggle {
         width: 100%;
-        padding: 12px;
+    }
+
+    .footer {
+        padding: 30px 16px;
     }
 
 }
 
 
 /* =========================================================
-   14 - ACCESSIBILITY
+   29 - TOUCH DEVICE OPTIMIZATION
 ========================================================= */
 
-:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 4px;
+@media (hover: none) {
+
+    .card:hover,
+    .card.reveal.active:hover,
+    .cert-card:hover,
+    .btn:hover,
+    .contact-links a:hover,
+    .vault-toggle:hover {
+        transform: none;
+    }
+
+    .cert-card:hover img {
+        transform: none;
+    }
+
 }
+
+
+/* =========================================================
+   30 - REDUCED MOTION ACCESSIBILITY
+========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
 
@@ -1255,9 +1403,10 @@ img {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 
-    .reveal {
+    .reveal:not(.cert-card) {
         opacity: 1;
         transform: none;
     }
@@ -1266,4 +1415,20 @@ img {
         animation: none;
     }
 
+    .card:hover,
+    .card.reveal.active:hover,
+    .cert-card:hover,
+    .cert-card:hover img {
+        transform: none;
+    }
+
 }
+
+
+/* =========================================================
+   END OF STYLESHEET
+
+   STAY CURIOUS.
+   KEEP LEARNING.
+   NEVER STOP EXPLORING.
+========================================================= */
