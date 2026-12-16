@@ -175,17 +175,20 @@ The initial access was made possible by the exposure of sensitive C2 operator co
 
 ---
 
+
 ## Flag 2: Nightmare — Local Privilege Escalation on File01
 
 ### Local Enumeration
 
 Now that I had access to File01 as `PUPPET\bruce.smith`, the next objective was to escalate my privileges. I decided to use [PrivescCheck](https://github.com/itm4n/PrivescCheck) by itm4n to enumerate potential privilege escalation vectors on the machine.
 
+I uploaded PrivescCheck to File01 through the existing Sliver session.
+
 ![PrivescCheck Upload](images/puppet/flag2/uplod%20prives%201.png)
 
 After running PrivescCheck, I downloaded the generated report to my local machine for further analysis.
 
-![PrivescCheck Report](images/puppet/flag2/2.png)
+![PrivescCheck Execution and Report Download](images/puppet/flag2/2.png)
 
 ### Identifying PrintNightmare
 
@@ -197,66 +200,72 @@ PrintNightmare in 2026? Some vulnerabilities really refuse to retire.
 
 ### Exploiting PrintNightmare
 
-The insecure Print Spooler configuration provided a potential local privilege escalation vector associated with PrintNightmare. I used a PowerShell-based proof of concept associated with CVE-2021-1675 to validate the finding within the lab.
+The insecure Print Spooler configuration provided a potential local privilege escalation vector associated with PrintNightmare. I uploaded a PowerShell-based proof of concept associated with CVE-2021-1675 to File01 to validate the finding within the lab.
 
-![PrintNightmare Validation](images/puppet/flag2/4.png)
+![PrintNightmare PoC Upload](images/puppet/flag2/4.png)
 
-The exploitation was successful, and a new local administrator account was created.
+The exploitation was successful, and a new local administrator account named `adm1n` was created.
 
-![Local Administrator Account](images/puppet/flag2/5.png)
+![Successful PrintNightmare Exploitation](images/puppet/flag2/5.png)
 
 ### Obtaining an Administrator Beacon
 
 With local administrator access established, I obtained another Sliver beacon under the newly created account.
 
-![Administrator Beacon](images/puppet/flag2/6.png)
+![Obtaining an Administrator Beacon](images/puppet/flag2/6.png)
 
-I verified the identity associated with the new beacon using `whoami`.
+I selected the newly established beacon and requested an interactive session. I also used `whoami` to verify the associated user identity.
 
-![Administrator Identity Verification](images/puppet/flag2/7.png)
+![Administrator Beacon Interaction](images/puppet/flag2/7.png)
 
-The output confirmed:
+Once the task completed, the output confirmed that the beacon was running under the newly created local administrator account.
 
 ```text
 file01\adm1n
 ```
 
+![Administrator Identity Verification](images/puppet/flag2/8.png)
+
 However, running under a local administrator account does not necessarily mean the process is running with a fully elevated token, thanks to User Account Control (UAC).
 
 ### From Local Administrator to SYSTEM
 
-To address the UAC restriction, I used SspiUacBypass from the UAC-BOF-Bonanza project. The technique abuses SSPI authentication contexts to obtain an elevated security context.
+To address the UAC restriction, I used SspiUacBypass from the [UAC-BOF-Bonanza](https://github.com/splintercode/UAC-BOF-Bonanza) project. The technique abuses SSPI authentication contexts to obtain an elevated security context.
 
-I navigated to the SspiUacBypass directory within the UAC-BOF-Bonanza project and compiled the source using make to generate the standalone executable.
-
-Link: https://github.com/splintercode/UAC-BOF-Bonanza
+I navigated to the SspiUacBypass directory within the UAC-BOF-Bonanza project and compiled the source using `make` to generate the standalone executable.
 
 ```bash
 cd ~/.sliver-client/extensions/UAC-BOF-Bonanza/SspiUacBypass
 make
 ```
 
-![SspiUacBypass Compilation](images/puppet/flag2/8.png)
+After compilation, I uploaded the standalone executable to File01.
 
-The tool reported successful elevation and another Sliver beacon was established.
+![SspiUacBypass Executable Upload](images/puppet/flag2/9.png)
 
-![Elevated Sliver Beacon](images/puppet/flag2/9.png)
+The tool reported a successful UAC bypass, and another Sliver beacon was established under the SYSTEM security context.
 
-I verified the privileges of the new beacon using `whoami`.
+![Successful UAC Bypass and SYSTEM Beacon](images/puppet/flag2/10.png)
+
+I selected the newly established beacon and verified its privileges using `whoami`.
+
+The output confirmed:
 
 ```text
 nt authority\system
 ```
 
-![SYSTEM Privilege Verification](images/puppet/flag2/10.png)
+![SYSTEM Privilege Verification](images/puppet/flag2/11.png)
 
 Much better. Windows and I were finally on the same page.
 
 ### Post-Exploitation Enumeration
 
-With SYSTEM privileges on File01, I started looking for information that could be useful for the next stage of the lab. Using Mimikatz, I identified authentication material associated with a Puppet domain service account.
+With SYSTEM privileges on File01, I started looking for information that could be useful for the next stage of the lab. For this, I used Mimikatz to investigate authentication material available on the compromised machine.
 
-![Post-Exploitation Enumeration](images/puppet/flag2/11.png)
+![Post-Exploitation Enumeration Using Mimikatz](images/puppet/flag2/12.png)
+
+While reviewing the results, I identified authentication material associated with a Puppet domain service account.
 
 One account in particular stood out:
 
@@ -265,17 +274,19 @@ Username: svc_puppet_win_t1
 Domain:   PUPPET
 ```
 
-![Puppet Service Account](images/puppet/flag2/12.png)
+![Puppet Service Account Discovery](images/puppet/flag2/13.png)
 
-The account was particularly interesting given the presence of Puppet configuration management infrastructure within the environment. Further process enumeration revealed multiple processes running under this service account, including Ruby processes. I also established an additional beacon associated with one of these processes for further investigation.
+The account was particularly interesting given the presence of Puppet configuration management infrastructure within the environment.
 
-![Service Account Process Enumeration](images/puppet/flag2/13.png)
+### Service Account Process Enumeration and Flag Retrieval
 
-### Retrieving the Second Flag
+Further process enumeration revealed multiple processes running under the Puppet service account, including Ruby processes.
 
-With SYSTEM access already established, I retrieved the second flag from the Administrator’s desktop.
+I established an additional beacon associated with one of these processes for further investigation.
 
-![Second Flag](images/puppet/flag2/flag2.png)
+With SYSTEM access already established, I also retrieved the second flag from the Administrator’s desktop.
+
+![Service Account Process Enumeration and Second Flag](images/puppet/flag2/flag2.png)
 
 Two flags down, and we now have an interesting service account to investigate.
 
