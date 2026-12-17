@@ -1,5 +1,24 @@
-
 [
+    {
+        "id": "nexus",
+        "title": "Hack The Box - Nexus",
+        "description": "Exploiting exposed Git credentials, insecure file uploads, remote code execution, credential reuse, and path traversal in a privileged Gitea synchronization service.",
+        "category": "Machines",
+        "date": "2026-12-18",
+        "tags": [
+            "Hack The Box",
+            "Linux",
+            "Gitea",
+            "Krayin CRM",
+            "Credential Exposure",
+            "File Upload",
+            "Remote Code Execution",
+            "Path Traversal",
+            "Privilege Escalation",
+            "Nexus"
+        ],
+        "file": "articles/nexus.md"
+    },
     {
         "id": "puppet",
         "title": "Hack The Box Pro Lab - Puppet",
