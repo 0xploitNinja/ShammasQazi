@@ -1,5 +1,21 @@
 [
     {
+        "id": "kerberoasting",
+        "title": "Kerberoasting - Understanding Kerberos and How It Can Be Abused",
+        "description": "Understanding how Kerberos works, why service accounts are targeted, and how Kerberoasting can be detected and mitigated.",
+        "category": "Active Directory",
+        "date": "2026-12-18",
+        "tags": [
+            "Kerberos",
+            "Kerberoasting",
+            "Active Directory",
+            "Windows Security",
+            "Detection Engineering",
+            "SIEM"
+        ],
+        "file": "articles/kerberoasting.md"
+    },
+    {
         "id": "nexus",
         "title": "Hack The Box - Nexus",
         "description": "Exploiting exposed Git credentials, insecure file uploads, remote code execution, credential reuse, and path traversal in a privileged Gitea synchronization service.",
